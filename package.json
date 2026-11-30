@@ -34,7 +34,6 @@
     "n3": "^1.26.0",
     "nuxt": "^4.2.2",
     "openai": "^6.15.0",
-    "p5": "^2.2.0",
     "pinia": "^3.0.4",
     "vue": "^3.5.26",
     "vue-router": "^4.6.4"
@@ -43,7 +42,6 @@
     "@changesets/cli": "^3.1.0",
     "@iconify-json/heroicons": "^1.2.3",
     "@types/localtunnel": "^2.0.4",
-    "@types/p5": "^1.7.7",
     "localtunnel": "^2.0.2",
     "nitropack": "^2.12.9"
   },
