@@ -10,6 +10,7 @@ import type { RegisterUserRequest, RegisterUserResponse } from "~~/shared/types/
 import { generatePublicTypeIndex, generatePrivateTypeIndex } from "~~/server/utils/typeIndexGenerator"
 import { createActorProfile, validateUsername, extractPodUrlFromWebId } from "~~/server/utils/actorHelpers"
 import { generateActorKeyPair } from "~~/server/utils/crypto"
+import { invalidateTimeline } from "~~/server/utils/timelineCache"
 
 interface WebIdMappings {
 	[webId: string]: {
@@ -278,6 +279,7 @@ export default defineEventHandler(async (event) => {
 				}
 
 				logInfo(`Successfully saved ${savedCount}/${postResults.length} posts to Pod for ${username}`)
+				invalidateTimeline()
 
 				setResponseStatus(event, 201)
 				return {

@@ -6,6 +6,7 @@ import { POD_CONTAINERS, ACTIVITY_TYPES } from "~~/shared/constants"
 import { logInfo, logError, logDebug } from "~~/server/utils/logger"
 import type { ASActivity, ASNote } from "~~/shared/types/activitypub"
 import { generateUUID } from "~~/server/utils/crypto"
+import { invalidateTimeline } from "~~/server/utils/timelineCache"
 
 export default defineEventHandler(async (event) => {
 	if (event.method === 'OPTIONS') {
@@ -198,6 +199,9 @@ export default defineEventHandler(async (event) => {
 				}
 			}
 		}
+
+		// a like, an undone like or a reply changes a post the timeline shows
+		invalidateTimeline()
 
 		setResponseStatus(event, 202)
 		return {

@@ -66,17 +66,19 @@ sequenceDiagram
     Note over S: Who registered as odysseus,<br/>poseidon or athena?
     S->>P: list social/outbox/
     P-->>S: the files in it
-    S->>P: read each file
+    S->>P: read the files, eight at a time
     P-->>S: one activity per file
     Note over S: keep the posts, drop the replies,<br/>group by event
     S-->>B: events, each with its posts
 ```
 
-The server reads `data/users/webid-mappings.json` to find the pods of the three storytellers, then walks through each outbox. Every file holds one activity. The server keeps the ones that create a post and are not a reply to something.
+The server reads `data/users/webid-mappings.json` to find the pods of the three storytellers, then reads the three outboxes side by side. Every file holds one activity. The server keeps the ones that create a post and are not a reply to something.
 
 Each post names the event it is about, in a field called `myth:aboutEvent`. The server reads the fifteen events from `public/events.ttl`, puts every post under its event, and returns the events in the order of the story. The browser draws one section per event, with a small boat in the progress bar that sails from island to island as you scroll.
 
-The server caches nothing: every request for the timeline reads the pods again.
+Reading the pods costs one request per post, so the server keeps the timeline it built in memory (`server/utils/timelineCache.ts`). A visitor gets that one at once. When it is older than a minute they still get it, and the server builds a new one behind the request, for whoever comes next. A new post, a like or a reply throws the kept timeline away, so the next request reads the pods and shows it. The server also builds the timeline when it starts.
+
+The page asks for the timeline in its first lines, before the app itself has loaded (`nuxt.config.ts`), and the app picks that answer up.
 
 ## Liking a post
 
@@ -124,7 +126,7 @@ The **Inbox** page asks the server for `/api/actors/athena/inbox`. Only Athena g
 
 | What | Where |
 |---|---|
-| The timeline | `server/api/timeline.get.ts` |
+| The timeline | `server/api/timeline.get.ts`, `server/utils/timeline.ts`, `server/utils/timelineCache.ts` |
 | Outbox and inbox | `server/api/actors/[username]/outbox.post.ts`, `inbox.post.ts` |
 | Every read and write in a pod | `server/utils/podStorage.ts` |
 | Signing and delivering | `server/utils/crypto.ts`, `server/utils/federation.ts` |

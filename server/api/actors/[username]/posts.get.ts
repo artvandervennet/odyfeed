@@ -1,4 +1,4 @@
-import { listActivitiesFromPod, getActivityFromPod } from '~~/server/utils/podStorage'
+import { listActivitiesFromPod, getActivitiesFromPod } from '~~/server/utils/podStorage'
 import { POD_CONTAINERS } from '~~/shared/constants'
 import { logError, logInfo } from '~~/server/utils/logger'
 import { validateActorParams, fetchUserMapping } from '~~/server/utils/actorEndpointHelpers'
@@ -24,35 +24,26 @@ export default defineEventHandler(async (event) => {
 
 		logInfo(`[Posts] Found ${activityUrls.length} activities for ${username}`)
 
+		const activities = await getActivitiesFromPod(webId, activityUrls)
 		const posts: ASNote[] = []
 
-		for (const activityUrl of activityUrls) {
-			try {
-				const activity = await getActivityFromPod(webId, activityUrl)
-
-				if (!activity) {
-					logError(`[Posts] Failed to fetch activity (possibly auth issue): ${activityUrl}`)
-					continue
-				}
-
-				const extractedNote = extractNoteFromActivity(activity as ASActivity)
-
-				if (extractedNote.type !== 'Note') {
-					continue
-				}
-
-				const note = extractedNote as ASNote
-
-				if (note.inReplyTo) {
-					logInfo(`[Posts] Skipping reply to ${note.inReplyTo}`)
-					continue
-				}
-
-				posts.push(note)
-			} catch (error) {
-				logError(`[Posts] Failed to process activity ${activityUrl}`, error)
+		activities.forEach((activity, index) => {
+			if (!activity) {
+				logError(`[Posts] Failed to fetch activity (possibly auth issue): ${activityUrls[index]}`)
+				return
 			}
-		}
+
+			const extractedNote = extractNoteFromActivity(activity as ASActivity)
+			if (extractedNote.type !== 'Note') return
+
+			const note = extractedNote as ASNote
+			if (note.inReplyTo) {
+				logInfo(`[Posts] Skipping reply to ${note.inReplyTo}`)
+				return
+			}
+
+			posts.push(note)
+		})
 
 		posts.sort((a, b) => {
 			const dateA = new Date(a.published || 0).getTime()

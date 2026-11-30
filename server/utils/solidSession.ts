@@ -4,6 +4,9 @@ import { logInfo, logError, logDebug } from './logger'
 import { getSharedSolidStorage } from './solidStorage'
 
 const activeSessions = new Map<string, Session>()
+// Logins that are being restored right now. A refresh token works once: two requests that
+// both restore the same login would each spend it, and the second would lose the login.
+const hydrating = new Map<string, Promise<Session | null>>()
 const sessionIdToWebId = new Map<string, string>()
 
 export const storeActiveSession = function (webId: string, session: Session): void {
@@ -33,7 +36,16 @@ export const getActiveSessionBySessionId = function (sessionId: string): Session
 	return getActiveSessionByWebId(webId)
 }
 
-export const hydrateSession = async function (webId: string): Promise<Session | null> {
+export const hydrateSession = function (webId: string): Promise<Session | null> {
+	const underWay = hydrating.get(webId)
+	if (underWay) return underWay
+
+	const restoring = restoreSession(webId).finally(() => hydrating.delete(webId))
+	hydrating.set(webId, restoring)
+	return restoring
+}
+
+const restoreSession = async function (webId: string): Promise<Session | null> {
 	// First, check if we already have an active authenticated session
 	if (activeSessions.has(webId)) {
 		const existingSession = activeSessions.get(webId)!
