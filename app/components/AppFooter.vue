@@ -7,13 +7,48 @@ const {webmentionCount, hasWebmentions, recentWebmentions, isLoading} = useWebme
 // page: the home address, in full. A post has a form of its own, under the post.
 const siteUrl = new URL('/', useRequestURL().origin).href
 const year = new Date().getFullYear()
+
+// The three who tell the story (public/actors.ttl), and where the rest of it is written down.
+const storytellers = ['Odysseus', 'Poseidon', 'Athena']
+const repo = 'https://github.com/artvandervennet/odyfeed'
 </script>
 
 <template>
   <div class="inner">
     <div class="footer-about">
-      <h2>OdyFeed</h2>
-      <p>The Odyssey, told through ActivityPub</p>
+      <!-- the name names it, so the logo has an empty alt -->
+      <h2><img src="/logo.svg" alt="" width="32" height="32">OdyFeed</h2>
+      <p class="footer-lead">The Odyssey, told through ActivityPub</p>
+      <p>
+        Odysseus, Poseidon and Athena each tell the story their own way. Their posts are kept in
+        a Solid Pod of their own and travel over ActivityPub.
+      </p>
+
+      <nav class="footer-links" aria-label="Footer">
+        <div>
+          <h3>The story</h3>
+          <ul>
+            <li><NuxtLink to="/">Timeline</NuxtLink></li>
+            <li><NuxtLink to="/about">About</NuxtLink></li>
+          </ul>
+        </div>
+        <div>
+          <h3>The storytellers</h3>
+          <ul>
+            <li v-for="name in storytellers" :key="name">
+              <NuxtLink :to="`/actors/${name.toLowerCase()}`">{{ name }}</NuxtLink>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>How it is made</h3>
+          <ul>
+            <li><a :href="`${repo}/blob/main/docs/how-it-works.md`">How it works</a></li>
+            <li><a :href="`${repo}/blob/main/docs/webmentions.md`">Webmentions</a></li>
+            <li><a :href="repo">Source on GitHub</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
 
     <section class="footer-mentions" aria-labelledby="footer-mentions-h">
