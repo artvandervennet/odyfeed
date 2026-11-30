@@ -746,6 +746,8 @@ art-header > [slot="actions"] :is(a, button) {
   --sea-hull: oklch(46% 0.14 40);
   --sea-sail: oklch(98% 0.015 82);
   --sea-fin: oklch(30% 0.06 265);
+  --sea-fin-light: oklch(47% 0.06 262);
+  --sea-deep: oklch(22% 0.1 265);
   --sea-lantern: transparent;
 }
 
@@ -762,7 +764,9 @@ art-header > [slot="actions"] :is(a, button) {
     --sea-trunk: light-dark(oklch(46% 0.14 40), oklch(62% 0.11 40));
     --sea-hull: light-dark(oklch(46% 0.14 40), oklch(64% 0.12 40));
     --sea-sail: light-dark(oklch(98% 0.015 82), oklch(92% 0.03 82));
-    --sea-fin: light-dark(oklch(30% 0.06 265), oklch(66% 0.05 265));
+    --sea-fin: light-dark(oklch(30% 0.06 265), oklch(62% 0.05 265));
+    --sea-fin-light: light-dark(oklch(47% 0.06 262), oklch(82% 0.04 262));
+    --sea-deep: light-dark(oklch(22% 0.1 265), oklch(11% 0.05 265));
     --sea-lantern: light-dark(transparent, oklch(88% 0.13 82));
   }
 }

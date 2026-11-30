@@ -35,6 +35,8 @@ const TOKENS = {
   hull: '--sea-hull',
   sail: '--sea-sail',
   fin: '--sea-fin',
+  finLight: '--sea-fin-light',
+  deep: '--sea-deep',
   lantern: '--sea-lantern',
 } as const
 const palette = {} as Record<keyof typeof TOKENS, Rgba>
@@ -214,18 +216,48 @@ const draw = function (now: number): void {
 
   paintWater(WAVES.mid, palette.seaMid)
 
-  // Sharks, one per webmention: a fin that cuts through the nearest wave.
-  const numSharks = props.webmentionCount || 0
-  for (let i = 0; i < numSharks; i++) {
-    const sharkX = ((i * 200 + time * 80) % (width + 100)) - 50
+  // Sharks, one per webmention, swimming to the right, each at its own pace and size. What
+  // is above the water comes first: the dorsal fin, swept back, with light on its leading
+  // edge, and the tip of the tail, which beats from side to side. On a narrow screen they
+  // shrink with the islands.
+  const sharkScale = Math.max(0.7, islandScale)
+  const sharks = Array.from({ length: props.webmentionCount || 0 }, (_, i) => {
+    const pace = 46 + ((i * 37) % 5) * 9
+    const x = ((i * 230 + time * pace) % (width + 160)) - 80
+    return {
+      x,
+      y: swell(x, WAVES.near) + 1,
+      size: (0.85 + ((i * 53) % 4) * 0.08) * sharkScale,
+      beat: Math.sin(time * 5 + i * 2) * 1.5,
+    }
+  })
+
+  for (const shark of sharks) {
     ctx.save()
-    ctx.translate(sharkX, swell(sharkX + 8, WAVES.near) + 2 + (i % 3))
+    ctx.translate(shark.x, shark.y)
+    ctx.scale(shark.size, shark.size)
+
     ctx.fillStyle = paint(palette.fin)
     ctx.beginPath()
-    ctx.moveTo(0, 0)
-    ctx.quadraticCurveTo(7, -4, 10, -13)
-    ctx.quadraticCurveTo(13, -5, 17, 0)
+    ctx.moveTo(9, 2)
+    ctx.quadraticCurveTo(4, -9, -4, -15)
+    ctx.quadraticCurveTo(-3, -6, -8, 2)
     ctx.fill()
+
+    ctx.fillStyle = paint(palette.finLight)
+    ctx.beginPath()
+    ctx.moveTo(9, 2)
+    ctx.quadraticCurveTo(4, -9, -4, -15)
+    ctx.quadraticCurveTo(1, -7, 4, 2)
+    ctx.fill()
+
+    ctx.fillStyle = paint(palette.fin)
+    ctx.beginPath()
+    ctx.moveTo(-21 + shark.beat, 2)
+    ctx.quadraticCurveTo(-25 + shark.beat, -3, -30 + shark.beat * 1.6, -8)
+    ctx.quadraticCurveTo(-27 + shark.beat, -2, -27 + shark.beat, 2)
+    ctx.fill()
+
     ctx.restore()
   }
 
@@ -286,6 +318,35 @@ const draw = function (now: number): void {
   ctx.restore()
 
   paintWater(WAVES.near, palette.seaNear)
+
+  // What is under the water comes last, on top of the nearest wave: the shadow of each
+  // shark's body, and the water its fin parts.
+  for (const shark of sharks) {
+    ctx.save()
+    ctx.translate(shark.x, shark.y)
+    ctx.scale(shark.size, shark.size)
+
+    ctx.fillStyle = paint(palette.deep, 0.45)
+    ctx.beginPath()
+    ctx.moveTo(23, 6)
+    ctx.quadraticCurveTo(6, 0.5, -12, 4)
+    ctx.quadraticCurveTo(-22, 6, -30 + shark.beat, 4)
+    ctx.quadraticCurveTo(-20, 9, -6, 10.5)
+    ctx.quadraticCurveTo(12, 11, 23, 6)
+    ctx.fill()
+
+    ctx.strokeStyle = paint(palette.crest, 0.6)
+    ctx.lineWidth = 1
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(10, 2.5)
+    ctx.quadraticCurveTo(13, 0.5, 17, 2.5)
+    ctx.moveTo(-9, 2)
+    ctx.quadraticCurveTo(-13, 0.5, -18, 2.5)
+    ctx.stroke()
+
+    ctx.restore()
+  }
 }
 
 const loop = function (now: number): void {
