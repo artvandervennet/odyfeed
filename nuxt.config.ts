@@ -65,6 +65,11 @@ export default defineNuxtConfig({
 			meta: [
 				{charset: 'utf-8'},
 				{name: 'viewport', content: 'width=device-width, initial-scale=1'},
+				// Tells the browser before any CSS arrives that the page has both schemes, so the
+				// canvas, scrollbars and form controls start out in the visitor's scheme. The
+				// priority puts it right after the viewport: Nuxt sorts a script ahead of an
+				// ordinary meta tag, and the script below has to find this one.
+				{name: 'color-scheme', content: 'light dark', tagPriority: -14},
 			],
 			link: [
 				// The logo (public/logo.svg): Odysseus's ship with a post's speech bubble for a sail.
@@ -77,8 +82,9 @@ export default defineNuxtConfig({
 			],
 			script: [
 				{
-					// the visitor's remembered choice, applied before the first paint
-					innerHTML: 'try { const s = localStorage.getItem(\'gesso-scheme\'); if (s) document.documentElement.dataset.scheme = s; } catch {}',
+					// the visitor's remembered choice, applied before the first paint. The meta follows
+					// it, for the moment before the stylesheets have loaded.
+					innerHTML: 'try { const s = localStorage.getItem(\'gesso-scheme\'); if (s) { document.documentElement.dataset.scheme = s; document.querySelector(\'meta[name="color-scheme"]\').content = s === \'auto\' ? \'light dark\' : s; } } catch {}',
 				},
 			],
 			// The pages are drawn in the browser (ssr: false), so with JavaScript off there is
