@@ -1,66 +1,62 @@
-import { useIntersectionObserver, useWindowScroll, useWindowSize } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import type { TimelineResponse } from '~~/shared/types/api'
 
+// Which event of the story is being read: the last one whose section has reached the reading
+// line, a third of the way down the window. The boat in the sea chart sails to that island.
 export const useEventProgress = function (timeline: Ref<TimelineResponse | undefined>) {
 	const currentEventIndex = ref(0)
-	const eventRefs = ref<Map<string, HTMLElement>>(new Map())
+	const eventElements = new Map<string, HTMLElement>()
 
+	// A function ref: Vue calls it with the section, and with null when the section goes.
 	const registerEventElement = function (eventId: string, element: unknown) {
-		const el = element as HTMLElement | null
-		if (el && el instanceof HTMLElement) {
-			eventRefs.value.set(eventId, el)
-			observeElement(eventId, el)
+		if (element instanceof HTMLElement) {
+			eventElements.set(eventId, element)
+		} else {
+			eventElements.delete(eventId)
 		}
-	}
-
-	const unregisterEventElement = function (eventId: string) {
-		eventRefs.value.delete(eventId)
-	}
-
-	const observeElement = function (eventId: string, element: HTMLElement) {
-		const { stop } = useIntersectionObserver(
-			element,
-			(entries) => {
-				const entry = entries[0]
-				if (entry && entry.isIntersecting && entry.intersectionRatio > 0.2) {
-					const index = timeline.value?.groupedByEvent?.findIndex(
-						(group) => group.event.id === eventId
-					)
-					if (index !== undefined && index >= 0) {
-						currentEventIndex.value = index
-					}
-				}
-			},
-			{
-				threshold: [0, 0.2, 0.4, 0.6, 0.8, 1],
-				rootMargin: '-10% 0px -70% 0px',
-			}
-		)
-
-		return stop
 	}
 
 	const totalEvents = computed(() => timeline.value?.groupedByEvent?.length || 0)
 
-	if (import.meta.client) {
-		const { y } = useWindowScroll()
-		const { height } = useWindowSize()
+	const update = function () {
+		const groups = timeline.value?.groupedByEvent ?? []
+		if (groups.length === 0) return
 
-		watch(y, (val) => {
-			const docHeight = document.documentElement.scrollHeight
-			if (val + height.value >= docHeight - 50) {
-				const total = totalEvents.value
-				if (total > 0) {
-					currentEventIndex.value = total - 1
-				}
-			}
+		// the last sections can be too short to ever reach the line: the bottom of the page is the last event
+		const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 50
+		if (atBottom) {
+			currentEventIndex.value = groups.length - 1
+			return
+		}
+
+		const readingLine = window.innerHeight * 0.3
+		let index = 0
+		groups.forEach((group, i) => {
+			const element = eventElements.get(group.event.id)
+			if (element && element.getBoundingClientRect().top <= readingLine) index = i
 		})
+		currentEventIndex.value = index
+	}
+
+	if (import.meta.client) {
+		// once per frame is enough, however often the scroll event fires
+		let frame = 0
+		const schedule = function () {
+			if (frame) return
+			frame = requestAnimationFrame(() => {
+				frame = 0
+				update()
+			})
+		}
+
+		useEventListener(window, 'scroll', schedule, { passive: true })
+		useEventListener(window, 'resize', schedule, { passive: true })
+		watch(timeline, schedule, { flush: 'post' })
 	}
 
 	return {
 		currentEventIndex,
 		totalEvents,
 		registerEventElement,
-		unregisterEventElement,
 	}
 }
