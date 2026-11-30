@@ -13,15 +13,15 @@ import { POD_CONTAINERS } from '~~/shared/constants'
 import { AclPermissionType } from '~~/shared/types/solid'
 import { generateAclForPermissionType } from './aclGenerator'
 
-const setContainerAcl = async function (
-	containerUrl: string,
+const setResourceAcl = async function (
+	resourceUrl: string,
 	ownerWebId: string,
 	permissionType: AclPermissionType,
 	authenticatedFetch: typeof fetch
 ): Promise<boolean> {
 	try {
-		const aclUrl = `${containerUrl}.acl`
-		const aclContent = generateAclForPermissionType(containerUrl, ownerWebId, permissionType)
+		const aclUrl = `${resourceUrl}.acl`
+		const aclContent = generateAclForPermissionType(resourceUrl, ownerWebId, permissionType)
 
 		const response = await authenticatedFetch(aclUrl, {
 			method: 'PUT',
@@ -32,14 +32,14 @@ const setContainerAcl = async function (
 		})
 
 		if (response.ok) {
-			logInfo(`Set ACL for container: ${containerUrl} (${permissionType})`)
+			logInfo(`Set ACL for ${resourceUrl} (${permissionType})`)
 			return true
 		} else {
-			logError(`Failed to set ACL for ${containerUrl}: ${response.status} ${response.statusText}`)
+			logError(`Failed to set ACL for ${resourceUrl}: ${response.status} ${response.statusText}`)
 			return false
 		}
 	} catch (error) {
-		logError(`Error setting ACL for ${containerUrl}`, error)
+		logError(`Error setting ACL for ${resourceUrl}`, error)
 		return false
 	}
 }
@@ -60,7 +60,8 @@ export const ensurePodContainers = async function (webId: string, podUrl: string
 			{ url: `${podUrl}${POD_CONTAINERS.FOLLOWERS}`, permission: AclPermissionType.PublicReadOwnerWrite },
 			{ url: `${podUrl}${POD_CONTAINERS.FOLLOWING}`, permission: AclPermissionType.PublicReadOwnerWrite },
 			{ url: `${podUrl}${POD_CONTAINERS.ACTIVITIES}`, permission: AclPermissionType.PrivateOwnerOnly },
-			{ url: `${podUrl}${POD_CONTAINERS.SETTINGS}`, permission: AclPermissionType.PublicReadOwnerWrite },
+			// The private signing key (settings/keys.json) inherits this one: owner only.
+			{ url: `${podUrl}${POD_CONTAINERS.SETTINGS}`, permission: AclPermissionType.PrivateOwnerOnly },
 		]
 
 		for (const config of containerConfigs) {
@@ -75,7 +76,7 @@ export const ensurePodContainers = async function (webId: string, podUrl: string
 				}
 			}
 
-			await setContainerAcl(config.url, webId, config.permission, authenticatedFetch)
+			await setResourceAcl(config.url, webId, config.permission, authenticatedFetch)
 		}
 
 		return true
@@ -307,6 +308,12 @@ export const saveTypeIndicesToPod = async function (
 
 	const publicSaved = await saveTurtleFileToPod(webId, publicIndexUrl, publicTypeIndex)
 	const privateSaved = await saveTurtleFileToPod(webId, privateIndexUrl, privateTypeIndex)
+
+	// settings/ is the owner's alone, so the public index needs an ACL of its own to be public.
+	const authenticatedFetch = await getAuthenticatedFetch(webId)
+	if (publicSaved && authenticatedFetch) {
+		await setResourceAcl(publicIndexUrl, webId, AclPermissionType.PublicReadOwnerWrite, authenticatedFetch)
+	}
 
 	if (publicSaved && privateSaved) {
 		logInfo(`Type indices saved successfully for ${webId}`)
