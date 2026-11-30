@@ -32,6 +32,7 @@ export default defineNuxtConfig({
 		server: {
 			allowedHosts: [
 				'.ngrok-free.dev',
+				'.ngrok-free.app',
 				'.ngrok.io',
 				'.ngrok.app',
 				'.ikdoeict.be',
