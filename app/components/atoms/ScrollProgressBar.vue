@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import p5 from 'p5'
+import { colourOf } from '@vandervennet/gesso/components/brush.js'
 
 const props = defineProps<{
   totalEvents: number
@@ -10,8 +11,10 @@ const props = defineProps<{
 const canvasContainer = ref<HTMLDivElement | null>(null)
 let p5Instance: p5 | null = null
 
-// The colours are the theme's. Custom properties are OKLCH; a 1px canvas lets the browser turn
-// them into the RGB that p5 wants. Read again whenever the colour scheme changes.
+// The colours are the theme's. A token that changes after dark holds light-dark(light, dark),
+// which a canvas can't paint with, so Gesso's colourOf asks the browser which colour the page
+// has now. That is OKLCH; a 1px canvas turns it into the RGB that p5 wants. Read again whenever
+// the colour scheme changes.
 type Rgb = [number, number, number]
 const TOKENS = {
   // the sea is the brand itself, day and night, like Gesso's deep paint
@@ -34,10 +37,9 @@ const darkSystem = window.matchMedia('(prefers-color-scheme: dark)')
 const readPalette = function () {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   if (!ctx) return
-  const style = getComputedStyle(document.documentElement)
   for (const [name, token] of Object.entries(TOKENS) as [keyof typeof TOKENS, string][]) {
     ctx.clearRect(0, 0, 1, 1)
-    ctx.fillStyle = style.getPropertyValue(token).trim() || '#000'
+    ctx.fillStyle = colourOf(document.documentElement, token)
     ctx.fillRect(0, 0, 1, 1)
     const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
     palette[name] = [r ?? 0, g ?? 0, b ?? 0]
