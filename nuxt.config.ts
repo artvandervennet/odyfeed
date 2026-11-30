@@ -81,6 +81,17 @@ export default defineNuxtConfig({
 					innerHTML: 'try { const s = localStorage.getItem(\'gesso-scheme\'); if (s) document.documentElement.dataset.scheme = s; } catch {}',
 				},
 			],
+			// The pages are drawn in the browser (ssr: false), so with JavaScript off there is
+			// nothing but this line. First in <body>, in the deep paint (.no-js in main.css).
+			noscript: [
+				{
+					key: 'no-js',
+					class: 'no-js',
+					'data-paint': 'deep',
+					textContent: 'OdyFeed needs JavaScript to show its pages. Turn it on in your browser and reload the page.',
+					tagPosition: 'bodyOpen',
+				},
+			],
 		},
 	},
 })
