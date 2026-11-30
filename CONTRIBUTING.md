@@ -223,17 +223,19 @@ Fixes #456
    pnpm lint
    ```
 
-3. **Create a pull request**: Use the pull request template (see `.github/PULL_REQUEST_TEMPLATE.md`)
+3. **Add a changeset**: If someone using the site will notice the change, run `pnpm changeset`, choose patch for a fix or minor for something new, and write one sentence for the changelog. Commit the file it makes in `.changeset/`
 
-4. **Fill in the template**: Provide a clear description of your changes
+4. **Create a pull request**: Use the pull request template (see `.github/PULL_REQUEST_TEMPLATE.md`)
 
-5. **Link related issues**: Reference any related issues using keywords like "Closes #123"
+5. **Fill in the template**: Provide a clear description of your changes
 
-6. **Wait for review**: Maintainers will review your PR and may request changes
+6. **Link related issues**: Reference any related issues using keywords like "Closes #123"
 
-7. **Address feedback**: Make requested changes and push updates
+7. **Wait for review**: Maintainers will review your PR and may request changes
 
-8. **Merge**: Once approved, a maintainer will merge your PR
+8. **Address feedback**: Make requested changes and push updates
+
+9. **Merge**: Once approved, a maintainer will merge your PR
 
 ### Pull Request Checklist
 
@@ -242,6 +244,7 @@ Fixes #456
 - [ ] No linting errors
 - [ ] Documentation updated (if applicable)
 - [ ] Commit messages follow conventional commits
+- [ ] A change people will notice has a changeset (`pnpm changeset`)
 - [ ] PR description clearly explains the changes
 - [ ] Related issues are linked
 
