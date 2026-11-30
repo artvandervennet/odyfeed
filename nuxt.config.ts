@@ -28,6 +28,16 @@ export default defineNuxtConfig({
 	],
 	ssr: false,
 
+	// The icons the components name are built into the app. Without this each one is asked
+	// from api.iconify.design when it is first shown.
+	icon: {
+		clientBundle: {
+			scan: true,
+			// the scan reads components and pages; these three are named in useAuthProviders.ts
+			icons: ['heroicons:building-office', 'heroicons:cube', 'heroicons:globe-alt'],
+		},
+	},
+
 	vite: {
 		server: {
 			allowedHosts: [
@@ -82,6 +92,11 @@ export default defineNuxtConfig({
 				{rel: 'webmention', href: '/api/webmentions'},
 			],
 			script: [
+				{
+					// The home page is its timeline. Ask for it with the first bytes of the page,
+					// while the app itself is still on its way; app/api/timeline.ts picks it up.
+					innerHTML: 'if (location.pathname === \'/\') window.__earlyTimeline = fetch(\'/api/timeline\', { headers: { accept: \'application/json\' } }).then((r) => r.ok ? r.json() : null).catch(() => null);',
+				},
 				{
 					// the visitor's remembered choice, applied before the first paint. The meta follows
 					// it, for the moment before the stylesheets have loaded.
