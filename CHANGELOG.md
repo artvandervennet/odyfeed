@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-11-30
+
+- chore: use Gesso 1.10.0
+- fix: say that OdyFeed needs JavaScript when a browser has it off
+- chore: write a changelog with every release
+
 ## 1.1.0 — 2026-11-27
 
 - Update README.md
