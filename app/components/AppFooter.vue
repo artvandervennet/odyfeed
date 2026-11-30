@@ -3,11 +3,9 @@ import {useWebmentions} from '~/composables/useWebmentions'
 
 const {webmentionCount, hasWebmentions, recentWebmentions, isLoading} = useWebmentions()
 
-// The page being read is what a webmention from this form is about: the site, or one post.
-// The server wants its full address.
-const route = useRoute()
-const {origin} = useRequestURL()
-const pageUrl = computed(() => new URL(route.path, origin).href)
+// The footer lists the mentions of the site, so its form sends one for the site, on every
+// page: the home address, in full. A post has a form of its own, under the post.
+const siteUrl = new URL('/', useRequestURL().origin).href
 const year = new Date().getFullYear()
 </script>
 
@@ -34,7 +32,7 @@ const year = new Date().getFullYear()
         </li>
       </ul>
 
-      <WebmentionForm :target-url="pageUrl"/>
+      <WebmentionForm :target-url="siteUrl"/>
     </section>
 
     <div class="footer-legal">

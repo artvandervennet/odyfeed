@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { useSendWebmentionMutation } from '~/mutations/webmention'
 
-const { targetUrl } = defineProps<{
+// subject: what the visitor's page has to link to, as the hint names it.
+const { targetUrl, subject = 'OdyFeed' } = defineProps<{
   targetUrl: string
+  subject?: string
 }>()
+
+// A post's page has two of these forms: its own, and the footer's.
+const fieldId = useId()
+const hintId = `${fieldId}-hint`
 
 const sourceUrl = ref('')
 const errorMessage = ref('')
@@ -53,16 +59,16 @@ const isValidUrl = function (url: string): boolean {
     <h3>Send a Webmention</h3>
 
     <div class="field">
-      <label for="webmention-source">Your post URL</label>
-      <p id="webmention-hint" class="hint">Enter the URL of your post that mentions this content</p>
+      <label :for="fieldId">Your page's URL</label>
+      <p :id="hintId" class="hint">Enter the URL of your page that links to {{ subject }}</p>
       <div class="field-row">
         <input
-          id="webmention-source"
+          :id="fieldId"
           v-model="sourceUrl"
           type="url"
           inputmode="url"
           placeholder="https://yoursite.com/your-post"
-          aria-describedby="webmention-hint"
+          :aria-describedby="hintId"
           :disabled="webmentionMutation.isLoading.value"
           required
         >

@@ -33,6 +33,9 @@ const {data: webmentions, isLoading: webmentionsLoading} = usePostWebmentionsQue
     statusId,
 )
 
+// What another site links to when it mentions this post: the address of this page.
+const postPageUrl = new URL(`/actors/${username}/status/${statusId}`, useRequestURL().origin).href
+
 
 const submitReply = function () {
   if (!replyContent.value.trim()) return
@@ -106,5 +109,7 @@ const toggleReplyForm = function () {
         :webmentions="webmentions?.items || []"
         :is-loading="webmentionsLoading"
     />
+
+    <WebmentionForm :target-url="postPageUrl" subject="this post"/>
   </div>
 </template>

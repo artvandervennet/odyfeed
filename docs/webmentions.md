@@ -82,6 +82,6 @@ The footer of every page shows the count and the most recent ones. On the home p
 
 `GET /api/webmentions/posts/<username>/<id>` returns the mentions of one post, in the same shape. The post's own page lists them under its replies: comments, likes, then the rest.
 
-The footer also has a form for when your site does not send webmentions itself. Open the page you linked to, paste the address of your post, and OdyFeed takes the page you are on as the target.
+There are two forms for when your site does not send webmentions itself. The one in the footer of every page mentions the site: paste the address of a page of yours that links to OdyFeed's home address. The one on a post's page, under the post's webmentions, mentions that post: your page has to link to that page's address.
 
 Sending the same source and target again replaces the earlier mention, so you can update your post and send it once more.
