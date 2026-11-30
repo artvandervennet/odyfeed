@@ -25,7 +25,7 @@ export const fetchAndParseMicroformats = async function (
 
     const html = await response.text()
 
-    if (!html.includes(targetUrl)) {
+    if (!sourceLinksToTarget(html, sourceUrl, targetUrl)) {
       return null
     }
 
@@ -41,9 +41,11 @@ export const fetchAndParseMicroformats = async function (
       }
     }
 
-    const entry = mfData.items.find((item) =>
-      item.type?.includes('h-entry')
-    ) || mfData.items[0]
+    // The post is often inside a feed (h-feed). Of several posts, the one that answers the target.
+    const entries = collectEntries(mfData.items)
+    const entry = entries.find((item) => responseKind(item, targetUrl))
+      || entries[0]
+      || mfData.items[0]
 
     let author = extractAuthor(entry)
 
@@ -165,22 +167,81 @@ const determineWebmentionType = function (
   entry: MicroformatEntry,
   targetUrl: string
 ): 'like' | 'comment' | 'mention' | 'repost' {
-  if (entry.properties['like-of']?.includes(targetUrl)) {
-    return 'like'
+  const kind = responseKind(entry, targetUrl)
+  if (kind) {
+    return kind
   }
 
-  if (entry.properties['repost-of']?.includes(targetUrl)) {
-    return 'repost'
-  }
-
-  if (entry.properties['in-reply-to']?.includes(targetUrl)) {
-    return 'comment'
-  }
-
-  const hasContent = entry.properties.content?.[0]?.value || entry.properties.summary?.[0]
+  const hasContent = entry.properties?.content?.[0]?.value || entry.properties?.summary?.[0]
   if (hasContent && hasContent.length > 50) {
     return 'comment'
   }
 
   return 'mention'
+}
+
+const RESPONSE_KINDS: Array<[string, 'like' | 'comment' | 'repost']> = [
+  ['like-of', 'like'],
+  ['repost-of', 'repost'],
+  ['in-reply-to', 'comment'],
+]
+
+const responseKind = function (
+  entry: MicroformatEntry,
+  targetUrl: string
+): 'like' | 'comment' | 'repost' | null {
+  for (const [property, kind] of RESPONSE_KINDS) {
+    if (entry.properties?.[property]?.some((value) => refersTo(value, targetUrl))) {
+      return kind
+    }
+  }
+
+  return null
+}
+
+// A property holds a plain address, or a whole object (an h-cite) with the address inside.
+const refersTo = function (value: any, targetUrl: string): boolean {
+  const address = typeof value === 'string'
+    ? value
+    : value?.properties?.url?.[0] ?? value?.value
+
+  return typeof address === 'string' && sameAddress(address, targetUrl)
+}
+
+const collectEntries = function (items: MicroformatEntry[]): MicroformatEntry[] {
+  return items.flatMap((item) => [
+    ...(item.type?.includes('h-entry') ? [item] : []),
+    ...collectEntries(item.children || []),
+  ])
+}
+
+const sourceLinksToTarget = function (html: string, sourceUrl: string, targetUrl: string): boolean {
+  const attributes = html.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)
+
+  for (const [, double, single, bare] of attributes) {
+    const address = (double ?? single ?? bare ?? '').trim().replace(/&amp;/g, '&')
+
+    if (sameAddress(address, targetUrl, sourceUrl)) {
+      return true
+    }
+  }
+
+  return false
+}
+
+// https://site and https://site/ are one page, and so are /about and /about#top.
+const sameAddress = function (address: string, targetUrl: string, base?: string): boolean {
+  const normalized = normalizeAddress(address, base)
+  return normalized !== null && normalized === normalizeAddress(targetUrl)
+}
+
+const normalizeAddress = function (address: string, base?: string): string | null {
+  try {
+    const url = new URL(address, base)
+    url.hash = ''
+    url.pathname = url.pathname.replace(/\/+$/, '') || '/'
+    return url.href
+  } catch {
+    return null
+  }
 }

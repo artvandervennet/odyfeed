@@ -1,84 +1,26 @@
 import { createDataStorage } from '~~/server/utils/fileStorage'
-import type { WebmentionCollection } from '~~/shared/types/webmention'
-import type { ASNote, WebmentionObject } from '~~/shared/types/activitypub'
-import { FILE_PATHS } from '~~/shared/constants'
+import { postWebmentionsPath, SITE_WEBMENTIONS_PATH } from '~~/server/utils/webmentionStorage'
+import type { Webmention, WebmentionCollection } from '~~/shared/types/webmention'
 
-const WEBMENTIONS_DIR = 'webmentions'
-
+// /api/webmentions/site, and /api/webmentions/posts/<username>/<statusId>
 export default defineEventHandler((event): WebmentionCollection => {
-  const params = getRouterParams(event)
-  const path = params.path as string
+  const path = getRouterParam(event, 'path') || ''
+  const [kind, username, statusId, ...rest] = path.split('/')
 
-  const storage = createDataStorage()
+  let storagePath: string | null = null
 
   if (path === 'site') {
-    const storagePath = `${WEBMENTIONS_DIR}/site.json`
-    const data = storage.read<{ items: any[] }>(storagePath)
-    const items = data.items || []
-
-    setHeader(event, 'Content-Type', 'application/json')
-
-    return {
-      total: items.length,
-      items,
-    }
+    storagePath = SITE_WEBMENTIONS_PATH
+  } else if (kind === 'posts' && username && statusId && rest.length === 0) {
+    storagePath = postWebmentionsPath(username, statusId)
   }
 
-  const pathParts = path.split('/')
+  const items = storagePath
+    ? createDataStorage().read<{ items?: Webmention[] }>(storagePath).items || []
+    : []
 
-  if (pathParts[0] === 'posts' && pathParts.length >= 3) {
-    const username = pathParts[1]
-    const statusId = pathParts[2]
-    const postPath = `${FILE_PATHS.POSTS_DIR}/${username}/${statusId}.jsonld`
-
-    if (!storage.exists(postPath)) {
-      setHeader(event, 'Content-Type', 'application/json')
-      return {
-        total: 0,
-        items: [],
-      }
-    }
-
-    const post = storage.read<ASNote>(postPath)
-    const webmentionsCollection = post.webmentions
-
-    if (!webmentionsCollection) {
-      setHeader(event, 'Content-Type', 'application/json')
-      return {
-        total: 0,
-        items: [],
-      }
-    }
-
-    const webmentionObjects = webmentionsCollection.orderedItems || []
-
-    const items = webmentionObjects.map((wm: WebmentionObject) => ({
-      id: wm.id,
-      source: wm.source,
-      target: post.id,
-      type: wm.webmentionType,
-      verified: true,
-      received: wm.received,
-      author: wm.author ? {
-        name: wm.author.name,
-        url: wm.author.url,
-        photo: wm.author.photo,
-      } : undefined,
-      content: wm.content ? { text: wm.content } : undefined,
-      published: wm.published,
-    }))
-
-    setHeader(event, 'Content-Type', 'application/json')
-
-    return {
-      total: items.length,
-      items,
-    }
-  }
-
-  setHeader(event, 'Content-Type', 'application/json')
   return {
-    total: 0,
-    items: [],
+    total: items.length,
+    items,
   }
 })

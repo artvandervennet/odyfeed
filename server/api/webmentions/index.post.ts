@@ -1,17 +1,23 @@
 import { createDataStorage } from '~~/server/utils/fileStorage'
 import { fetchAndParseMicroformats } from '~~/server/utils/microformats'
-import type { WebmentionRequest } from '~~/shared/types/webmention'
-import type { ASNote, ASCollection, WebmentionObject } from '~~/shared/types/activitypub'
-import { FILE_PATHS, ACTIVITY_TYPES } from '~~/shared/constants'
+import { getWebIdFromUsername } from '~~/server/utils/actorHelpers'
+import { getActivityFromPod } from '~~/server/utils/podStorage'
+import { extractNoteFromActivity, checkNoteAuthorization } from '~~/server/utils/authHelpers'
+import { postWebmentionsPath, SITE_WEBMENTIONS_PATH } from '~~/server/utils/webmentionStorage'
+import type { Webmention, WebmentionRequest } from '~~/shared/types/webmention'
+import type { ASNote } from '~~/shared/types/activitypub'
+import { DEFAULTS, POD_CONTAINERS } from '~~/shared/constants'
 import { generateUUID } from '~~/server/utils/crypto'
-import { logError } from '~~/server/utils/logger'
 
-const WEBMENTIONS_DIR = 'webmentions'
+interface PostTarget {
+  username: string
+  statusId: string
+}
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<WebmentionRequest>(event)
 
-  if (!body.source || !body.target) {
+  if (!body?.source || !body?.target) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Missing source or target',
@@ -20,22 +26,36 @@ export default defineEventHandler(async (event) => {
 
   const { source, target } = body
 
-  if (!isValidUrl(source) || !isValidUrl(target)) {
+  if (!isWebUrl(source) || !isWebUrl(target)) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Invalid URL format',
     })
   }
 
-  const baseUrl = process.env.BASE_URL || "http://localhost:3000/"
-  if (!target.startsWith(baseUrl)) {
+  const baseUrl = process.env.BASE_URL || DEFAULTS.BASE_URL
+  if (new URL(target).origin !== new URL(baseUrl).origin) {
     throw createError({
       statusCode: 400,
       statusMessage: `Target must be on this site (${baseUrl})`,
     })
   }
 
-  const storage = createDataStorage()
+  const postTarget = extractPostTarget(target)
+  let storagePath = SITE_WEBMENTIONS_PATH
+
+  if (postTarget) {
+    const path = postWebmentionsPath(postTarget.username, postTarget.statusId)
+
+    if (!path || !(await isPublicPost(postTarget))) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'Target post not found',
+      })
+    }
+
+    storagePath = path
+  }
 
   const parsedData = await fetchAndParseMicroformats(source, target)
 
@@ -46,30 +66,17 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const webmentionObject: WebmentionObject = {
-    '@context': 'https://www.w3.org/ns/activitystreams',
-    type: 'Webmention',
-    id: generateWebmentionId(),
+  saveWebmention(storagePath, {
+    id: `wm-${generateUUID()}`,
     source,
-    webmentionType: parsedData.type || 'mention',
-    author: parsedData.author ? {
-      type: 'Person',
-      name: parsedData.author.name,
-      url: parsedData.author.url,
-      photo: parsedData.author.photo,
-    } : undefined,
-    content: parsedData.content?.text,
-    published: parsedData.published,
+    target,
+    type: parsedData.type || 'mention',
+    verified: true,
     received: new Date().toISOString(),
-  }
-
-  const postPath = extractPostPath(target)
-
-  if (postPath) {
-    processPostWebmention(postPath, webmentionObject, source, storage)
-  } else {
-    processSiteWebmention(webmentionObject, source, target, storage)
-  }
+    author: parsedData.author,
+    content: parsedData.content?.text ? { text: parsedData.content.text } : undefined,
+    published: parsedData.published,
+  })
 
   setResponseStatus(event, 202)
   return {
@@ -78,118 +85,69 @@ export default defineEventHandler(async (event) => {
   }
 })
 
-const processPostWebmention = function (
-  postPath: string,
-  webmentionObject: WebmentionObject,
-  source: string,
-  storage: ReturnType<typeof createDataStorage>
-): void {
-  const post = storage.read<ASNote>(postPath)
+// The same source mentioning the same target again replaces its earlier mention.
+const saveWebmention = function (storagePath: string, webmention: Webmention): void {
+  const storage = createDataStorage()
+  const items = storage.read<{ items?: Webmention[] }>(storagePath).items || []
 
-  if (!post.id) {
-    return
-  }
-
-  if (!post.webmentions) {
-    post.webmentions = {
-      id: `${post.id}/webmentions`,
-      type: ACTIVITY_TYPES.ORDERED_COLLECTION,
-      totalItems: 0,
-      orderedItems: [],
-    }
-  }
-
-  const webmentionsCollection = post.webmentions as ASCollection<WebmentionObject>
-  const items = webmentionsCollection.orderedItems || []
-
-  const existingIndex = items.findIndex((wm) => wm.source === source)
+  const existingIndex = items.findIndex(
+    (wm) => wm.source === webmention.source && wm.target === webmention.target
+  )
 
   if (existingIndex >= 0) {
-    items[existingIndex] = webmentionObject
+    items[existingIndex] = webmention
   } else {
-    items.push(webmentionObject)
-  }
-
-  webmentionsCollection.totalItems = items.length
-  webmentionsCollection.orderedItems = items
-
-  storage.write(postPath, post, { pretty: true })
-}
-
-const processSiteWebmention = function (
-  webmentionObject: WebmentionObject,
-  source: string,
-  target: string,
-  storage: ReturnType<typeof createDataStorage>
-): void {
-  const storagePath = `${WEBMENTIONS_DIR}/site.json`
-  const existingData = storage.read<{ items: any[] }>(storagePath)
-
-  const items = existingData.items || []
-
-  const legacyWebmention = {
-    id: webmentionObject.id,
-    source,
-    target,
-    type: webmentionObject.webmentionType,
-    verified: true,
-    received: webmentionObject.received,
-    author: webmentionObject.author ? {
-      name: webmentionObject.author.name,
-      url: webmentionObject.author.url,
-      photo: webmentionObject.author.photo,
-    } : undefined,
-    content: webmentionObject.content ? { text: webmentionObject.content } : undefined,
-    published: webmentionObject.published,
-  }
-
-  const existingIndex = items.findIndex((wm) => wm.source === source && wm.target === target)
-
-  if (existingIndex >= 0) {
-    items[existingIndex] = legacyWebmention
-  } else {
-    items.push(legacyWebmention)
+    items.push(webmention)
   }
 
   storage.write(storagePath, { items }, { pretty: true })
 }
 
-const extractPostPath = function (targetUrl: string): string | null {
-  try {
-    const url = new URL(targetUrl)
-    const parts = url.pathname.split('/').filter(Boolean)
+// A post's address is /actors/<username>/status/<statusId>, or the same under /api.
+const extractPostTarget = function (targetUrl: string): PostTarget | null {
+  const parts = new URL(targetUrl).pathname.split('/').filter(Boolean)
 
-    const actorsIndex = parts.indexOf('actors')
-    if (actorsIndex === -1) {
-      return null
-    }
-
-    const statusIndex = parts.indexOf('status', actorsIndex)
-
-    if (statusIndex < 0 || statusIndex + 1 >= parts.length) {
-      return null
-    }
-
-    const username = parts[actorsIndex + 1]
-    const statusId = parts[statusIndex + 1]
-
-    return `${FILE_PATHS.POSTS_DIR}/${username}/${statusId}.jsonld`
-  } catch (error) {
-    logError('Error parsing post URL:', error)
+  const actorsIndex = parts.indexOf('actors')
+  if (actorsIndex === -1 || parts[actorsIndex + 2] !== 'status') {
     return null
   }
+
+  const username = parts[actorsIndex + 1]
+  const statusId = parts[actorsIndex + 3]
+
+  if (!username || !statusId) {
+    return null
+  }
+
+  return { username, statusId }
 }
 
-const isValidUrl = function (url: string): boolean {
+// The posts are in the pods: a post can be mentioned when its file is there and anyone may read it.
+const isPublicPost = async function ({ username, statusId }: PostTarget): Promise<boolean> {
+  const userMapping = getWebIdFromUsername(username)
+  if (!userMapping) {
+    return false
+  }
+
+  const activityUrl = `${userMapping.podUrl}${POD_CONTAINERS.OUTBOX}${statusId}.json`
+  const activity = await getActivityFromPod(userMapping.webId, activityUrl)
+  if (!activity) {
+    return false
+  }
+
+  const note = extractNoteFromActivity(activity)
+  if (note.type !== 'Note') {
+    return false
+  }
+
+  return checkNoteAuthorization(note as ASNote).isPublic
+}
+
+const isWebUrl = function (url: string): boolean {
   try {
-    new URL(url)
-    return true
+    const { protocol } = new URL(url)
+    return protocol === 'http:' || protocol === 'https:'
   } catch {
     return false
   }
 }
-
-const generateWebmentionId = function (): string {
-  return `wm-${generateUUID()}`
-}
-

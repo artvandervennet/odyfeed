@@ -54,7 +54,7 @@ export const useSendWebmentionMutation = defineMutation(() => {
 			return {}
 		},
 		mutation: async ({ source, target }: WebmentionMutationPayload): Promise<SendWebmentionResponse> => {
-			return await $fetch<SendWebmentionResponse>('/api/webmention', {
+			return await $fetch<SendWebmentionResponse>('/api/webmentions', {
 				method: 'POST',
 				body: { source, target },
 			})
