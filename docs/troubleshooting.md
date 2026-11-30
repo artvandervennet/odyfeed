@@ -74,8 +74,9 @@ The log shows each step: `Sending activity Like to inbox`, then `Successfully de
 
 | Answer | What it means |
 |---|---|
-| `Target must be on this site` | The `target` does not start with `BASE_URL`. |
-| `Source does not link to target` | The server fetched the `source` page and did not find the target address in it, or could not fetch the page at all. The server has to be able to reach it. |
+| `Target must be on this site` | The `target` is on another host than `BASE_URL`. |
+| `Target post not found` | The `target` is the address of a post, and that post does not exist or is not public. |
+| `Source does not link to target` | The server fetched the `source` page and did not find a link to the target in it, or could not fetch the page at all. The server has to be able to reach it. |
 
 See [Webmentions](webmentions.md).
 

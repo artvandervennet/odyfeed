@@ -78,6 +78,7 @@ The ActivityPub endpoints are described in [ActivityPub](activitypub.md#the-endp
 | POST | `/api/auth/logout` | `api/auth/logout.post.ts` |
 | POST | `/api/webmentions` | `api/webmentions/index.post.ts` |
 | GET | `/api/webmentions/site` | `api/webmentions/[...path].get.ts` |
+| GET | `/api/webmentions/posts/:username/:statusId` | `api/webmentions/[...path].get.ts` |
 | GET | `/.well-known/webfinger` | `routes/.well-known/webfinger.ts` |
 | GET | `/.well-known/host-meta` | `routes/.well-known/host-meta.ts` |
 | GET | `/clientid.jsonld` | `routes/clientid.jsonld.ts` |
@@ -106,6 +107,7 @@ All in `server/utils/`.
 | `rdf.ts` | Reads `public/*.ttl` into actors and events. |
 | `postGenerator.ts` | Asks OpenAI for the storytellers' posts. |
 | `microformats.ts` | Reads the page a webmention came from. |
+| `webmentionStorage.ts` | Where under `data/` a webmention is kept. |
 | `fileStorage.ts` | Reads and writes JSON under `data/`. |
 | `logger.ts` | Writes `logs/activitypub.log`. |
 
@@ -119,6 +121,7 @@ Everything is relative to the folder the server was started in.
 | `data/sessions/` | One file per logged-in WebID, plus two small maps. See [Solid](solid.md#what-the-server-stores-about-a-login). |
 | `data/solid-sessions/` | The Inrupt library's session data. |
 | `data/webmentions/site.json` | The webmentions the site received. |
+| `data/webmentions/posts/<username>/<statusId>.json` | The webmentions one post received. |
 | `logs/activitypub.log` | The log. |
 
 `data/sessions/` and `data/solid-sessions/` hold tokens that open people's pods. Treat them like passwords.

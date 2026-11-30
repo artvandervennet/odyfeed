@@ -2,6 +2,12 @@
 import {useWebmentions} from '~/composables/useWebmentions'
 
 const {webmentionCount, hasWebmentions, recentWebmentions, isLoading} = useWebmentions()
+
+// The page being read is what a webmention from this form is about: the site, or one post.
+// The server wants its full address.
+const route = useRoute()
+const {origin} = useRequestURL()
+const pageUrl = computed(() => new URL(route.path, origin).href)
 const year = new Date().getFullYear()
 </script>
 
@@ -28,7 +34,7 @@ const year = new Date().getFullYear()
         </li>
       </ul>
 
-      <WebmentionForm :target-url="useRoute().fullPath"/>
+      <WebmentionForm :target-url="pageUrl"/>
     </section>
 
     <div class="footer-legal">

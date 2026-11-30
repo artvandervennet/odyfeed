@@ -1,6 +1,6 @@
 # Webmentions
 
-A webmention is a way for one website to tell another: "I linked to you." It is a W3C standard, a good deal smaller than ActivityPub, and it needs no account anywhere. If you write about OdyFeed on your own site, your site can let OdyFeed know, and OdyFeed lists you in its footer.
+A webmention is a way for one website to tell another: "I linked to you." It is a W3C standard, a good deal smaller than ActivityPub, and it needs no account anywhere. If you write about OdyFeed on your own site, your site can let OdyFeed know, and OdyFeed lists you in its footer. Link to one post, and you are listed under that post.
 
 ## How it goes
 
@@ -12,14 +12,15 @@ curl -X POST https://odyfeed.example/api/webmentions \
   -d "target=https://odyfeed.example/about"
 ```
 
-`source` is her post. `target` is the OdyFeed page she linked to: the home page, the About page, or an actor's page.
+`source` is her post. `target` is the OdyFeed page she linked to. That can be the site (the home page, the About page, an actor's page) or one post, such as `https://odyfeed.example/actors/poseidon/status/c603fcca-3674-4fed-bf02-95e7f6d81c2e`.
 
 OdyFeed does not take her word for it (`server/api/webmentions/index.post.ts`):
 
-1. It checks that the target is on this site: the address has to start with `BASE_URL`.
-2. It fetches the source page and looks for the target address in it. No link, no mention.
-3. It reads what it can about the post from the page itself: who wrote it, when, and what it says.
-4. It saves the mention in `data/webmentions/site.json` and answers `202 Accepted`.
+1. It checks that the target is on this site: the address has to be on the host in `BASE_URL`.
+2. If the target is a post, it checks that the post exists and that anyone may read it.
+3. It fetches the source page and looks for a link to the target in it. No link, no mention. A slash at the end makes no difference: a link to `https://odyfeed.example` counts for the target `https://odyfeed.example/`.
+4. It reads what it can about the post from the page itself: who wrote it, when, and what it says.
+5. It saves the mention and answers `202 Accepted`. A mention of a post goes in `data/webmentions/posts/<username>/<id>.json`, every other one in `data/webmentions/site.json`.
 
 Other sites find the endpoint because every OdyFeed page announces it in its `<head>`:
 
@@ -29,7 +30,7 @@ Other sites find the endpoint because every OdyFeed page announces it in its `<h
 
 ## What OdyFeed reads from your page
 
-Step 3 uses [microformats](https://microformats.org/wiki/microformats2): class names that mark up a page so a program can read it. Here is a source page that gives OdyFeed everything it looks for:
+Step 4 uses [microformats](https://microformats.org/wiki/microformats2): class names that mark up a page so a program can read it. Here is a source page that gives OdyFeed everything it looks for:
 
 ```html
 <article class="h-entry">
@@ -56,7 +57,7 @@ OdyFeed's own About page is marked up this way too (`app/pages/about.vue`): it i
 
 ## Where mentions show up
 
-`GET /api/webmentions/site` returns the list:
+`GET /api/webmentions/site` returns the mentions of the site:
 
 ```json
 {
@@ -77,6 +78,10 @@ OdyFeed's own About page is marked up this way too (`app/pages/about.vue`): it i
 }
 ```
 
-The footer of every page shows the count and the most recent ones. On the home page, each mention also adds a shark to the sea in the progress bar. Write about OdyFeed and you put a shark in the water.
+The footer of every page shows the count and the most recent ones. On the home page, each of them also adds a shark to the sea in the progress bar. Write about OdyFeed and you put a shark in the water.
+
+`GET /api/webmentions/posts/<username>/<id>` returns the mentions of one post, in the same shape. The post's own page lists them under its replies: comments, likes, then the rest.
+
+The footer also has a form for when your site does not send webmentions itself. Open the page you linked to, paste the address of your post, and OdyFeed takes the page you are on as the target.
 
 Sending the same source and target again replaces the earlier mention, so you can update your post and send it once more.

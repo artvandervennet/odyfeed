@@ -31,12 +31,6 @@ const postUrl = computed(() => {
 
 useHead({
   title: () => post.value ? `${post.value.content.slice(0, 50)}... - OdyFeed` : 'Post - OdyFeed',
-  link: [
-    {
-      rel: 'webmention',
-      href: `${baseUrl}/api/webmention`,
-    },
-  ],
   meta: [
     {
       property: 'og:type',
