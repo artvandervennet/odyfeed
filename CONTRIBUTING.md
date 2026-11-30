@@ -223,7 +223,7 @@ Fixes #456
    pnpm lint
    ```
 
-3. **Add a changeset**: If someone using the site will notice the change, run `pnpm changeset`, choose patch for a fix or minor for something new, and write one sentence for the changelog. Commit the file it makes in `.changeset/`
+3. **Add a changeset**: For a feature or a bug fix, run `pnpm changeset`, choose patch for a fix or minor for something new, and write one sentence for the changelog. Commit the file it makes in `.changeset/`. A task (docs, CI, tests, refactoring) needs none. CI asks for the changeset when the title or the branch of the pull request starts with `feat` or `fix`
 
 4. **Create a pull request**: Use the pull request template (see `.github/PULL_REQUEST_TEMPLATE.md`)
 
@@ -244,7 +244,7 @@ Fixes #456
 - [ ] No linting errors
 - [ ] Documentation updated (if applicable)
 - [ ] Commit messages follow conventional commits
-- [ ] A change people will notice has a changeset (`pnpm changeset`)
+- [ ] A feature or a bug fix has a changeset (`pnpm changeset`)
 - [ ] PR description clearly explains the changes
 - [ ] Related issues are linked
 
