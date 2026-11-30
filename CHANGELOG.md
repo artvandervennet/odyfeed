@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+### Patch Changes
+
+- 99caa30: Rebuild the theme with Gesso 1.10.0, which writes the dark scheme with `light-dark()`. Every colour is the same; a browser without `light-dark()` now stays light. The scroll bar along the bottom of the timeline keeps the theme's colours, and the pages say in a meta tag that they have both colour schemes, so the canvas, the scrollbars and the form controls are in the visitor's scheme before any CSS has arrived.
+
 ## 1.1.1 — 2026-11-30
 
 - chore: use Gesso 1.10.0
