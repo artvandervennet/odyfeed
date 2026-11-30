@@ -1,5 +1,6 @@
 {
   "name": "OdyFeed",
+  "version": "1.1.1",
   "type": "module",
   "private": true,
   "scripts": {
@@ -8,7 +9,8 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "theme": "gesso-theme theme.json --out app/assets/css/theme.css",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "changeset": "changeset"
   },
   "dependencies": {
     "@fedify/fedify": "^1.10.0",
@@ -38,6 +40,7 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@iconify-json/heroicons": "^1.2.3",
     "@types/localtunnel": "^2.0.4",
     "@types/p5": "^1.7.7",
