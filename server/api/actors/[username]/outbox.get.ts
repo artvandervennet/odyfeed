@@ -1,4 +1,4 @@
-import { listActivitiesFromPod, getActivityFromPod } from "~~/server/utils/podStorage"
+import { listActivitiesFromPod, getActivitiesFromPod } from "~~/server/utils/podStorage"
 import { POD_CONTAINERS, ENDPOINT_PATHS } from "~~/shared/constants"
 import { logError, logInfo } from "~~/server/utils/logger"
 import {
@@ -56,18 +56,14 @@ export default defineEventHandler(async (event) => {
 		const hasPrev = page > 1
 
 		const activities = []
-		for (const activityUrl of pageUrls) {
-			try {
-				const activity = await getActivityFromPod(webId, activityUrl)
-				if (activity) {
-					const statusId = extractStatusIdFromPodUrl(activityUrl)
-					const transformedActivity = transformActivityUrls(activity, baseUrl, username, statusId)
-					activities.push(transformedActivity)
-				} else {
-					logError(`Failed to fetch activity from Pod: ${activityUrl}`)
-				}
-			} catch (error) {
-				logError(`Error fetching activity ${activityUrl}`, error)
+		const fetched = await getActivitiesFromPod(webId, pageUrls)
+		for (const [index, activity] of fetched.entries()) {
+			const activityUrl = pageUrls[index]!
+			if (activity) {
+				const statusId = extractStatusIdFromPodUrl(activityUrl)
+				activities.push(transformActivityUrls(activity, baseUrl, username, statusId))
+			} else {
+				logError(`Failed to fetch activity from Pod: ${activityUrl}`)
 			}
 		}
 

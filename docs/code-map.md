@@ -31,6 +31,7 @@ server/         The Nitro server
   api/            The JSON and ActivityPub endpoints
   routes/         Endpoints outside /api: WebFinger, the client ID document, the Turtle files
   middleware/     auth.ts turns the session cookie into event.context.auth
+  plugins/        warmTimeline.ts builds the timeline when the server starts
   utils/          Everything else: pods, sessions, signatures, delivery, RDF, logging
 shared/         Used by both sides
   constants.ts    Namespaces, pod folder names, endpoint paths
@@ -105,6 +106,8 @@ All in `server/utils/`.
 | `actorHelpers.ts` | Builds an actor's profile; maps usernames to WebIDs and pods. |
 | `actorEndpointHelpers.ts` | Collections, paging, and turning pod file names into post addresses. |
 | `rdf.ts` | Reads `public/*.ttl` into actors and events. |
+| `timeline.ts` | Reads the storytellers' posts from their pods and groups them by event. |
+| `timelineCache.ts` | Keeps the last timeline in memory, and throws it away when a post changes. |
 | `postGenerator.ts` | Asks OpenAI for the storytellers' posts. |
 | `microformats.ts` | Reads the page a webmention came from. |
 | `webmentionStorage.ts` | Where under `data/` a webmention is kept. |

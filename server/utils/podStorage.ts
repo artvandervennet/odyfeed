@@ -164,6 +164,28 @@ export const getActivityFromPod = async function (
 	}
 }
 
+// Many activities from one pod, a few at a time, in the order of their addresses. One that
+// could not be read is null. Asking for them one after the other made a page wait for as many
+// answers as there are posts.
+export const getActivitiesFromPod = async function (
+	webId: string,
+	activityUrls: string[],
+	atOnce = 8
+): Promise<(any | null)[]> {
+	const activities: (any | null)[] = new Array(activityUrls.length).fill(null)
+	let next = 0
+
+	const reader = async function (): Promise<void> {
+		while (next < activityUrls.length) {
+			const index = next++
+			activities[index] = await getActivityFromPod(webId, activityUrls[index]!)
+		}
+	}
+
+	await Promise.all(Array.from({ length: Math.min(atOnce, activityUrls.length) }, reader))
+	return activities
+}
+
 export const deleteActivityFromPod = async function (
 	webId: string,
 	activityUrl: string

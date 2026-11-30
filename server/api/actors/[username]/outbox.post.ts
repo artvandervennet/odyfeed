@@ -6,6 +6,7 @@ import { POD_CONTAINERS, ACTIVITY_TYPES } from "~~/shared/constants"
 import { logInfo, logError } from "~~/server/utils/logger"
 import type { ASActivity } from "~~/shared/types/activitypub"
 import { generateUUID } from "~~/server/utils/crypto"
+import { invalidateTimeline } from "~~/server/utils/timelineCache"
 
 export default defineEventHandler(async (event) => {
 	const { webId, username: authUsername } = requireAuth(event)
@@ -101,6 +102,9 @@ export default defineEventHandler(async (event) => {
 		}
 
 		const federationResult = await federateActivity(activity, actorId, privateKey)
+
+		// a new post, or a like that has now reached the post it is for
+		invalidateTimeline()
 
 		logInfo(`Federation result: ${federationResult.successful}/${federationResult.total} delivered`)
 
