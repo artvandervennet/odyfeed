@@ -731,6 +731,40 @@ art-header > [slot="actions"] :is(a, button) {
   inset: auto 0 0;
   z-index: 20;
   pointer-events: none;
+
+  /* What the canvas paints with. The water is the theme's ultramarine at three depths, the
+     sand its gold ochre, the trunks and the hull its terracotta. The green of the fronds is
+     what ultramarine and ochre make on a palette. */
+  --sea-far: oklch(62% 0.12 258);
+  --sea-mid: oklch(48% 0.15 262);
+  --sea-near: oklch(36% 0.15 265);
+  --sea-crest: oklch(96% 0.03 265);
+  --sea-sand: oklch(80% 0.13 82);
+  --sea-frond: oklch(52% 0.13 142);
+  --sea-frond-shade: oklch(41% 0.1 150);
+  --sea-trunk: oklch(46% 0.14 40);
+  --sea-hull: oklch(46% 0.14 40);
+  --sea-sail: oklch(98% 0.015 82);
+  --sea-fin: oklch(30% 0.06 265);
+  --sea-lantern: transparent;
+}
+
+/* After dark the water goes deep, the light on it is the moon's, and the boat carries a lantern. */
+@supports (color: light-dark(#000, #fff)) {
+  .progress-bar {
+    --sea-far: light-dark(oklch(62% 0.12 258), oklch(37% 0.12 265));
+    --sea-mid: light-dark(oklch(48% 0.15 262), oklch(29% 0.11 265));
+    --sea-near: light-dark(oklch(36% 0.15 265), oklch(22% 0.09 265));
+    --sea-crest: light-dark(oklch(96% 0.03 265), oklch(80% 0.1 262));
+    --sea-sand: light-dark(oklch(80% 0.13 82), oklch(70% 0.11 82));
+    --sea-frond: light-dark(oklch(52% 0.13 142), oklch(66% 0.12 142));
+    --sea-frond-shade: light-dark(oklch(41% 0.1 150), oklch(52% 0.1 150));
+    --sea-trunk: light-dark(oklch(46% 0.14 40), oklch(62% 0.11 40));
+    --sea-hull: light-dark(oklch(46% 0.14 40), oklch(64% 0.12 40));
+    --sea-sail: light-dark(oklch(98% 0.015 82), oklch(92% 0.03 82));
+    --sea-fin: light-dark(oklch(30% 0.06 265), oklch(66% 0.05 265));
+    --sea-lantern: light-dark(transparent, oklch(88% 0.13 82));
+  }
 }
 
 body:has(.progress-bar) .site-footer .inner {

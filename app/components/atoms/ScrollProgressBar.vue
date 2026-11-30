@@ -11,40 +11,111 @@ const props = defineProps<{
 const canvasContainer = ref<HTMLDivElement | null>(null)
 let p5Instance: p5 | null = null
 
-// The colours are the theme's. A token that changes after dark holds light-dark(light, dark),
+// The colours are the sea chart's own tokens (--sea-*, on .progress-bar in main.css), mixed
+// from the theme's pigments. Most of them change after dark and hold light-dark(day, night),
 // which a canvas can't paint with, so Gesso's colourOf asks the browser which colour the page
-// has now. That is OKLCH; a 1px canvas turns it into the RGB that p5 wants. Read again whenever
-// the colour scheme changes.
-type Rgb = [number, number, number]
+// has now. That is OKLCH; a 1px canvas turns it into RGB. Read again whenever the colour
+// scheme changes.
+type Rgba = [number, number, number, number]
 const TOKENS = {
-  // the sea is the brand itself, day and night, like Gesso's deep paint
-  seaFar: '--neutral-300',
-  seaNear: '--neutral-600',
-  sand: '--pigment-partner',
-  sandAhead: '--rule',
-  palm: '--ink',
-  palmAhead: '--rule-strong',
-  coconut: '--pigment-complement',
-  hull: '--pigment-complement',
-  mast: '--ink',
-  sail: '--surface-raised',
-  shark: '--ink-muted',
+  seaFar: '--sea-far',
+  seaMid: '--sea-mid',
+  seaNear: '--sea-near',
+  crest: '--sea-crest',
+  sand: '--sea-sand',
+  frond: '--sea-frond',
+  frondShade: '--sea-frond-shade',
+  trunk: '--sea-trunk',
+  hull: '--sea-hull',
+  sail: '--sea-sail',
+  fin: '--sea-fin',
+  lantern: '--sea-lantern',
 } as const
-const palette = {} as Record<keyof typeof TOKENS, Rgb>
+const palette = {} as Record<keyof typeof TOKENS, Rgba>
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const darkSystem = window.matchMedia('(prefers-color-scheme: dark)')
 
+// One island is painted once, and stamped along the sea every frame.
+const ISLAND = { width: 48, height: 44, originX: 24, originY: 36 }
+let islandSprite: HTMLCanvasElement | null = null
+
 const readPalette = function () {
+  const host = canvasContainer.value
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-  if (!ctx) return
+  if (!host || !ctx) return
   for (const [name, token] of Object.entries(TOKENS) as [keyof typeof TOKENS, string][]) {
     ctx.clearRect(0, 0, 1, 1)
-    ctx.fillStyle = colourOf(document.documentElement, token)
+    ctx.fillStyle = colourOf(host, token)
     ctx.fillRect(0, 0, 1, 1)
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-    palette[name] = [r ?? 0, g ?? 0, b ?? 0]
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+    palette[name] = [r ?? 0, g ?? 0, b ?? 0, (a ?? 255) / 255]
   }
+  islandSprite = null
   p5Instance?.redraw()
+}
+
+const paint = function ([r, g, b, a]: Rgba, alpha = 1): string {
+  return `rgb(${r} ${g} ${b} / ${a * alpha})`
+}
+
+// An island with its palm: ochre sand, a terracotta trunk that leans a little, and fronds in
+// two greens, the darker ones behind.
+const paintIsland = function (density: number): HTMLCanvasElement {
+  const sprite = document.createElement('canvas')
+  sprite.width = ISLAND.width * density
+  sprite.height = ISLAND.height * density
+  const ctx = sprite.getContext('2d')
+  if (!ctx) return sprite
+
+  ctx.scale(density, density)
+  ctx.translate(ISLAND.originX, ISLAND.originY)
+  ctx.lineCap = 'round'
+
+  ctx.fillStyle = paint(palette.sand)
+  ctx.beginPath()
+  ctx.ellipse(0, 4, 17, 9, 0, Math.PI, Math.PI * 2)
+  ctx.fill()
+
+  const crown = { x: 2.5, y: -21 }
+  ctx.strokeStyle = paint(palette.trunk)
+  ctx.lineWidth = 2.6
+  ctx.beginPath()
+  ctx.moveTo(-1, -3)
+  ctx.bezierCurveTo(0.5, -9, -2, -15, crown.x, crown.y)
+  ctx.stroke()
+
+  // each frond: the angle it leaves the crown at, and how long it is. It droops towards its tip.
+  const frond = function (degrees: number, length: number): void {
+    const angle = degrees * Math.PI / 180
+    const dx = Math.cos(angle)
+    const dy = Math.sin(angle)
+    ctx.beginPath()
+    ctx.moveTo(crown.x, crown.y)
+    ctx.quadraticCurveTo(
+      crown.x + dx * length * 0.6, crown.y + dy * length * 0.6 - 3,
+      crown.x + dx * length, crown.y + dy * length + length * 0.42,
+    )
+    ctx.stroke()
+  }
+
+  ctx.lineWidth = 3
+  ctx.strokeStyle = paint(palette.frondShade)
+  for (const [degrees, length] of [[-158, 10], [-88, 9], [-24, 10]] as const) frond(degrees, length)
+  ctx.strokeStyle = paint(palette.frond)
+  for (const [degrees, length] of [[178, 11], [-128, 12], [-55, 12], [2, 11]] as const) frond(degrees, length)
+
+  return sprite
+}
+
+// The sea is three bands of water. The islands stand behind the middle one, the boat and the
+// sharks behind the nearest, so everything sits in the water and not on it.
+interface Wave { y: number, height: number, length: number, speed: number, phase: number, light: number }
+const HEIGHT = 60
+const ISLAND_Y = 36
+const WAVES: Record<'far' | 'mid' | 'near', Wave> = {
+  far: { y: 34, height: 2.4, length: 46, speed: 0.6, phase: 0, light: 0.6 },
+  mid: { y: 39, height: 3, length: 36, speed: 0.9, phase: 2, light: 0.45 },
+  near: { y: 45, height: 3.4, length: 28, speed: 1.2, phase: 4, light: 0.35 },
 }
 
 const targetEventIndex = ref(0)
@@ -74,174 +145,163 @@ onMounted(() => {
   const sketch = (p: p5) => {
     p.setup = function () {
       const width = canvasContainer.value?.offsetWidth || p.windowWidth
-      const canvas = p.createCanvas(width, 60)
+      const canvas = p.createCanvas(width, HEIGHT)
       canvas.parent(canvasContainer.value!)
       // the waves never stop; people who ask for less motion get a still picture
       if (reducedMotion.matches) p.noLoop()
     }
 
     p.draw = function () {
-      const current = animatedEventIndex.value
-      const target = targetEventIndex.value
-      animatedEventIndex.value = p.lerp(current, target, 0.12)
+      animatedEventIndex.value = p.lerp(animatedEventIndex.value, targetEventIndex.value, 0.12)
 
+      const ctx = p.drawingContext as CanvasRenderingContext2D
+      const time = p.frameCount * 0.02
       p.clear()
 
       if (props.totalEvents <= 1) return
 
+      // One swell: a long wave with a shorter one riding on it, so it doesn't look ruled.
+      const swell = function (x: number, wave: Wave): number {
+        return wave.y
+          + Math.sin(x / wave.length + time * wave.speed + wave.phase) * wave.height
+          + Math.sin(x / (wave.length * 0.37) + time * wave.speed * 1.7 + wave.phase * 2.3) * wave.height * 0.3
+      }
+
+      // A band of water from its swell down to the bottom, then light on the top of each
+      // wave: short strokes, like a brush that was lifted.
+      const paintWater = function (wave: Wave, colour: Rgba): void {
+        const step = 4
+        ctx.fillStyle = paint(colour)
+        ctx.beginPath()
+        ctx.moveTo(0, HEIGHT)
+        for (let x = 0; x < p.width + step; x += step) ctx.lineTo(x, swell(x, wave))
+        ctx.lineTo(p.width + step, HEIGHT)
+        ctx.fill()
+
+        ctx.strokeStyle = paint(palette.crest, wave.light)
+        ctx.lineWidth = 1.25
+        ctx.lineCap = 'round'
+        ctx.beginPath()
+        let lifted = true
+        for (let x = 0; x < p.width + step; x += step) {
+          const y = swell(x, wave)
+          const crest = y < wave.y - wave.height * 0.55
+          if (crest && lifted) ctx.moveTo(x, y)
+          else if (!lifted) ctx.lineTo(x, y)
+          lifted = !crest
+        }
+        ctx.stroke()
+      }
+
       // on a narrow screen the islands move closer together and get smaller, so they never overlap
       const margin = Math.min(60, p.width * 0.08)
-      const lineWidth = p.width - margin * 2
-      const pointSpacing = lineWidth / (props.totalEvents - 1)
+      const pointSpacing = (p.width - margin * 2) / (props.totalEvents - 1)
       const islandScale = Math.min(1, pointSpacing / 40)
-      const time = p.frameCount * 0.02
 
-      // Wave parameters
-      const numWaves = 10
-      const baseAmp = 6
-      const baseFreq = 0.01
+      paintWater(WAVES.far, palette.seaFar)
 
-      // Colors
-      const cBack = p.color(...palette.seaFar, 40)
-      const cFront = p.color(...palette.seaNear, 180)
-
-      // Draw background waves
-      p.noStroke()
-      for (let i = 0; i < numWaves; i++) {
-        const progress = i / (numWaves - 1)
-        const waveColor = p.lerpColor(cBack, cFront, progress)
-        p.fill(waveColor)
-
-        // Vary parameters for each wave
-        const amp = baseAmp + p.sin(i) * 2
-        const freq = baseFreq + (i % 3) * 0.002
-        const speed = 1 + (i % 2) * 0.2
-        const phase = i * 15
-
-        p.beginShape()
-        p.vertex(0, p.height)
-        for (let x = 0; x <= p.width; x += 15) {
-          const y = p.height / 2 + 5 + p.sin(x * freq + time * speed + phase) * amp
-          p.vertex(x, y)
-        }
-        p.vertex(p.width, p.height)
-        p.endShape(p.CLOSE)
-      }
-
-      // Track wave parameters (the one the boat rides on)
-      const trackFreq = 0.015
-      const trackAmp = 6
-      const trackPhase = 1
-      const trackSpeed = 1
-
-
-
-      // Draw Islands (Fixed Y position, but slightly submerged by waves)
+      // Islands: in full colour once the boat has reached them, faint while they are still
+      // ahead, as if seen through haze. Reached islands also have coconuts, so it isn't
+      // colour alone.
+      islandSprite ??= paintIsland(p.pixelDensity())
       for (let i = 0; i < props.totalEvents; i++) {
-        const x = margin + i * pointSpacing
-        // Fixed Y position for the island base
-        const y = p.height / 2 + 5
+        const reached = i <= props.currentEventIndex
 
-        const isPassed = i <= props.currentEventIndex
-
-        p.push()
-        p.translate(x, y)
-        p.scale(islandScale)
-
-        // Island Base (Sand)
-        p.noStroke()
-        p.fill(...(isPassed ? palette.sand : palette.sandAhead))
-        p.arc(0, 4, 32, 18, p.PI, p.TWO_PI)
-
-        // The palm is a silhouette in ink: full for an island the boat has reached, faint
-        // for one still ahead. Reached islands also have coconuts, so it isn't colour alone.
-        const trunkColor = p.color(...(isPassed ? palette.palm : palette.palmAhead))
-        const leafColor = trunkColor
-
-        // Trunk
-        p.fill(trunkColor)
-        // Use quad for trunk to avoid vertex issues
-        p.quad(-2, 0, -1, -18, 1, -18, 2, 0)
-
-        // Leaves
-        p.fill(leafColor)
-        p.translate(0, -18) // Top of trunk
-
-        const numLeaves = 6
-        for (let j = 0; j < numLeaves; j++) {
-            p.push()
-            // Spread leaves in a semi-circle upwards
-            const angle = p.map(j, 0, numLeaves - 1, p.PI, p.TWO_PI)
-            p.rotate(angle)
-
-            // Draw leaf as an ellipse
-            p.ellipse(8, 0, 16, 6)
-            p.pop()
+        ctx.save()
+        ctx.translate(margin + i * pointSpacing, ISLAND_Y)
+        ctx.scale(islandScale, islandScale)
+        ctx.globalAlpha = reached ? 1 : 0.55
+        ctx.drawImage(islandSprite, -ISLAND.originX, -ISLAND.originY, ISLAND.width, ISLAND.height)
+        if (reached) {
+          ctx.fillStyle = paint(palette.hull)
+          for (const [x, y] of [[1.2, -19.6], [3.8, -19.2], [2.6, -17.6]] as const) {
+            ctx.beginPath()
+            ctx.arc(x, y, 1.5, 0, Math.PI * 2)
+            ctx.fill()
+          }
         }
-
-        // Coconuts (only if passed/active)
-        if (isPassed) {
-            p.fill(...palette.coconut)
-            p.circle(0, 2, 3)
-            p.circle(-2, 1, 3)
-            p.circle(2, 1, 3)
-        }
-
-        p.pop()
+        ctx.restore()
       }
 
-      // Draw Boat
-      const dotX = margin + animatedEventIndex.value * pointSpacing
-      const boatY = p.height / 2 + 5 + p.sin(dotX * trackFreq + time * trackSpeed + trackPhase) * trackAmp
+      paintWater(WAVES.mid, palette.seaMid)
 
-      p.push()
-      p.translate(dotX, boatY)
-
-      // Calculate slope for rotation
-      const slope = trackAmp * trackFreq * p.cos(dotX * trackFreq + time * trackSpeed + trackPhase)
-      p.rotate(p.atan(slope))
-
-      // Hull
-      p.fill(...palette.hull)
-      p.stroke(...palette.mast)
-      p.strokeWeight(1)
-      p.arc(0, 0, 24, 16, 0, p.PI)
-
-      // Mast
-      p.stroke(...palette.mast)
-      p.strokeWeight(2)
-      p.line(0, 0, 0, -18)
-
-      // Sail
-      p.fill(...palette.sail)
-      p.stroke(...palette.mast)
-      p.strokeWeight(1)
-      p.triangle(0, -18, 0, -4, 14, -8)
-
-      p.pop()
-
-      // Draw Sharks (one per webmention)
+      // Sharks, one per webmention: a fin that cuts through the nearest wave.
       const numSharks = props.webmentionCount || 0
       for (let i = 0; i < numSharks; i++) {
-        const sharkOffset = (i * 200) + (time * 80)
-        const sharkX = (sharkOffset % (p.width + 100)) - 50
-        const sharkDepth = 15 + (i % 3) * 5
-        const sharkY = p.height / 2 + sharkDepth + p.sin(sharkX * 0.02 + time * 1.5 + i) * 3
-
-        p.push()
-        p.translate(sharkX, sharkY)
-
-        // Dorsal fin (visible above water sometimes)
-        p.fill(...palette.shark)
-       p.triangle(4, 0, 10, -16, 16, 0)
-
-        p.pop()
+        const sharkX = ((i * 200 + time * 80) % (p.width + 100)) - 50
+        ctx.save()
+        ctx.translate(sharkX, swell(sharkX + 8, WAVES.near) + 2 + (i % 3))
+        ctx.fillStyle = paint(palette.fin)
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.quadraticCurveTo(7, -4, 10, -13)
+        ctx.quadraticCurveTo(13, -5, 17, 0)
+        ctx.fill()
+        ctx.restore()
       }
+
+      // The boat lies off the island it has reached, on the nearest wave, and leans with it.
+      const boatScale = Math.max(0.7, islandScale) * 1.1
+      const boatX = margin + animatedEventIndex.value * pointSpacing - 18 * islandScale
+      const boatY = swell(boatX, WAVES.near)
+
+      ctx.save()
+      ctx.translate(boatX, boatY - 1)
+      ctx.rotate(Math.atan((swell(boatX + 6, WAVES.near) - swell(boatX - 6, WAVES.near)) / 12))
+      ctx.scale(boatScale, boatScale)
+
+      // mast and yard
+      ctx.strokeStyle = paint(palette.trunk)
+      ctx.lineCap = 'round'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.lineTo(0, -20)
+      ctx.moveTo(-7.5, -18.5)
+      ctx.lineTo(7.5, -18.5)
+      ctx.stroke()
+
+      // a square sail, full of wind
+      ctx.fillStyle = paint(palette.sail)
+      ctx.beginPath()
+      ctx.moveTo(-7, -18)
+      ctx.lineTo(7, -18)
+      ctx.quadraticCurveTo(10, -12, 7, -6)
+      ctx.lineTo(-7, -6)
+      ctx.quadraticCurveTo(-4, -12, -7, -18)
+      ctx.fill()
+
+      // the hull of a galley: low in the middle, high at stern and prow
+      ctx.fillStyle = paint(palette.hull)
+      ctx.beginPath()
+      ctx.moveTo(-14, -6)
+      ctx.quadraticCurveTo(-11, 5, -3, 5)
+      ctx.lineTo(5, 5)
+      ctx.quadraticCurveTo(12, 4, 15, -7)
+      ctx.quadraticCurveTo(10, -1, 4, -1)
+      ctx.lineTo(-5, -1)
+      ctx.quadraticCurveTo(-11, -1, -14, -6)
+      ctx.fill()
+
+      // after dark there is a lantern at the prow; by day its colour is transparent
+      if (palette.lantern[3] > 0) {
+        ctx.fillStyle = paint(palette.lantern, 0.22)
+        ctx.beginPath()
+        ctx.arc(15, -9, 6, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = paint(palette.lantern)
+        ctx.beginPath()
+        ctx.arc(15, -9, 1.8, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.restore()
+
+      paintWater(WAVES.near, palette.seaNear)
     }
 
     p.windowResized = function () {
       const width = canvasContainer.value?.offsetWidth || p.windowWidth
-      p.resizeCanvas(width, 60)
+      p.resizeCanvas(width, HEIGHT)
     }
   }
 
