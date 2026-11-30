@@ -1,5 +1,5 @@
 import { createDataStorage } from '~~/server/utils/fileStorage'
-import { fetchAndParseMicroformats } from '~~/server/utils/microformats'
+import { fetchAndParseMicroformats, sameAddress } from '~~/server/utils/microformats'
 import { getWebIdFromUsername } from '~~/server/utils/actorHelpers'
 import { getActivityFromPod } from '~~/server/utils/podStorage'
 import { extractNoteFromActivity, checkNoteAuthorization } from '~~/server/utils/authHelpers'
@@ -85,13 +85,14 @@ export default defineEventHandler(async (event) => {
   }
 })
 
-// The same source mentioning the same target again replaces its earlier mention.
+// The same source mentioning the same target again replaces its earlier mention, and
+// https://site and https://site/ are the same target.
 const saveWebmention = function (storagePath: string, webmention: Webmention): void {
   const storage = createDataStorage()
   const items = storage.read<{ items?: Webmention[] }>(storagePath).items || []
 
   const existingIndex = items.findIndex(
-    (wm) => wm.source === webmention.source && wm.target === webmention.target
+    (wm) => wm.source === webmention.source && sameAddress(wm.target, webmention.target)
   )
 
   if (existingIndex >= 0) {

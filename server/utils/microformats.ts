@@ -230,7 +230,7 @@ const sourceLinksToTarget = function (html: string, sourceUrl: string, targetUrl
 }
 
 // https://site and https://site/ are one page, and so are /about and /about#top.
-const sameAddress = function (address: string, targetUrl: string, base?: string): boolean {
+export const sameAddress = function (address: string, targetUrl: string, base?: string): boolean {
   const normalized = normalizeAddress(address, base)
   return normalized !== null && normalized === normalizeAddress(targetUrl)
 }
