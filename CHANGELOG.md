@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+### Minor Changes
+
+- ba28f92: The footer says what OdyFeed is and where to go from there: the timeline and the About page, the three storytellers, and how it is made. That fills the half that stood empty beside the webmentions.
+- eb62097: The sea along the bottom of the home page is repainted. The palms are green with terracotta trunks, where they were black silhouettes. The water has three bands with light on the waves, and the islands, the boat and the sharks sit in it. The boat is a galley with a square sail. After dark the water goes deep blue and the boat carries a lantern. A shark, one for every webmention, has a swept fin, a tail that beats, a shadow under the water and a wake. Islands the boat has not reached yet are faint, as before. The boat also follows every event now: on a long event it used to stay behind. The sea no longer needs p5, a megabyte of script the home page waited for.
+
+### Patch Changes
+
+- 351dc0d: The home page shows its posts much sooner. The server read the storytellers' pods one post after the other for every visitor, which took three to four seconds. It now reads them side by side, keeps the timeline in memory, and builds it when it starts; a new post, a like or a reply still shows up at once. The page asks for the timeline before the app has loaded, the icons are built into the app, and the two main fonts are fetched early. An actor's page reads its posts side by side too.
+- 2d6cb37: The webmention form in the footer mentions the site, whichever page you are on. It used to take the page you were reading as the target, so a page that links to OdyFeed was refused from About or an actor's page. A post's page has a form of its own for mentioning that post.
+
 ## 1.1.3
 
 ### Patch Changes
