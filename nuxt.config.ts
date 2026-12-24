@@ -16,13 +16,21 @@ export default defineNuxtConfig({
 		'@pinia/colada-nuxt',
 	],
 	// The look comes from Gesso (https://github.com/artvandervennet/gesso): its fonts, tokens,
-	// base styles and page anatomy, then OdyFeed's own theme ("Aegean", generated from
-	// theme.json with `pnpm theme`) and the styles that are specific to this app.
+	// base styles, page anatomy and painted decoration, then artui's controls
+	// (https://github.com/artvandervennet/artui) with Gesso's skin for them after, then
+	// OdyFeed's own theme ("Aegean", generated from theme.json with `pnpm theme`) and the
+	// styles that are specific to this app.
 	css: [
 		'@vandervennet/gesso/fonts.css',
 		'@vandervennet/gesso/core.css',
 		'@vandervennet/gesso/base.css',
 		'@vandervennet/gesso/layout.css',
+		'@vandervennet/gesso/decor.css',
+		'~/lib/artui/artui-tokens.css',
+		'~/components/ui/button.css',
+		'~/components/ui/nav.css',
+		'~/components/ui/scheme.css',
+		'@vandervennet/gesso/artui.css',
 		'~/assets/css/theme.css',
 		'~/assets/css/main.css',
 	],
@@ -61,8 +69,8 @@ export default defineNuxtConfig({
 	},
 	vue: {
 		compilerOptions: {
-			// Gesso's elements (art-header, art-button, …) and the Solid vCard are native custom elements
-			isCustomElement: (tag) => tag.startsWith('art-') || tag === 'solid-vcard-card',
+			// artui's elements (artui-button, artui-nav, …) and the Solid vCard are native custom elements
+			isCustomElement: (tag) => tag.startsWith('artui-') || tag === 'solid-vcard-card',
 		},
 	},
 	app: {
@@ -70,7 +78,7 @@ export default defineNuxtConfig({
 			title: 'OdyFeed',
 			htmlAttrs: {
 				lang: 'en',
-				// light, dark, or "auto" to follow the visitor's system. <art-scheme> changes it.
+				// light, dark, or "auto" to follow the visitor's system. <artui-scheme> changes it.
 				'data-scheme': 'auto',
 			},
 			meta: [

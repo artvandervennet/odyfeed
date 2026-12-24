@@ -103,7 +103,7 @@ const getActorName = function (actor: string | any): string {
         <h1>Inbox</h1>
         <p class="lead">Your ActivityPub notifications and interactions</p>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="inbox" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <div class="band" data-paint="1">
@@ -150,7 +150,7 @@ const getActorName = function (actor: string | any): string {
             </div>
 
             <div v-else-if="displayedActivities.length === 0" class="card empty">
-              <art-splatter size="6rem" seed="inbox"/>
+              <span class="splatter" style="--splatter-size: 6rem"/>
               <h2>No activities yet</h2>
               <p>Your inbox is empty. Start interacting with others to see activities here!</p>
             </div>

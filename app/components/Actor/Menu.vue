@@ -6,7 +6,7 @@ interface Props {
   username?: string
 }
 
-// two root nodes (the button and the teleported menu): attributes such as slot="actions" go on the button
+// two root nodes (the button and the teleported menu): attributes such as a class go on the button
 defineOptions({inheritAttrs: false})
 
 const props = defineProps<Props>()

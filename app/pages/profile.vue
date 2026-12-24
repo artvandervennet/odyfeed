@@ -28,14 +28,14 @@ const extractUsernameFromWebId = function (webId: string): string {
             <div>
               <h1>{{ displayName }}</h1>
               <p class="profile-handle">@{{ username }}</p>
-              <art-tape>Your profile</art-tape>
+              <span class="tape">Your profile</span>
             </div>
           </div>
           <p v-if="userProfile?.summary" class="lead">{{ userProfile.summary }}</p>
         </template>
         <h1 v-else>Your profile</h1>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="profile" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <div v-if="!isLoggedIn" class="band" data-paint="1">
@@ -96,9 +96,9 @@ const extractUsernameFromWebId = function (webId: string): string {
             <h2 id="account-h" class="section-title">Account Actions</h2>
           </div>
           <div class="section-body">
-            <art-button variant="secondary">
-              <button type="button" @click="logout">Log out</button>
-            </art-button>
+            <artui-button>
+              <button data-variant="secondary" type="button" @click="logout">Log out</button>
+            </artui-button>
           </div>
         </div>
       </section>

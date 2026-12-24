@@ -53,14 +53,14 @@ useHead({
     <div class="band page-head compact" data-paint="deep">
       <div class="inner narrow">
         <h1>Post</h1>
-        <art-button variant="secondary" size="s">
-          <button type="button" @click="$router.back()">
+        <artui-button>
+          <button data-variant="secondary" data-size="s" type="button" @click="$router.back()">
             <Icon name="i-heroicons-arrow-left" aria-hidden="true"/>
             Back
           </button>
-        </art-button>
+        </artui-button>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="post" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <div class="band" data-paint="1">
@@ -76,12 +76,10 @@ useHead({
         </div>
 
         <div v-else-if="error" class="card empty" role="alert">
-          <art-splatter size="6rem" seed="post"/>
+          <span class="splatter" style="--splatter-size: 6rem"/>
           <h2>Post not found</h2>
           <p>The post you're looking for doesn't exist or has been removed.</p>
-          <art-button>
-            <NuxtLink to="/">Go to Timeline</NuxtLink>
-          </art-button>
+          <NuxtLink class="button" to="/">Go to Timeline</NuxtLink>
         </div>
 
         <PostDetail v-else-if="enrichedPost" :post="enrichedPost" />

@@ -48,8 +48,8 @@ importers:
         specifier: ^1.26.1
         version: 1.26.1
       '@vandervennet/gesso':
-        specifier: github:artvandervennet/gesso#v1.10.4
-        version: https://codeload.github.com/artvandervennet/gesso/tar.gz/483e48ccdfbd43ba33d9bbd1d0586c2d1112657f
+        specifier: github:artvandervennet/gesso#ea467f0688e86bfb3d2dae8d63817d276982da37
+        version: https://codeload.github.com/artvandervennet/gesso/tar.gz/ea467f0688e86bfb3d2dae8d63817d276982da37
       '@vueuse/core':
         specifier: ^14.1.0
         version: 14.1.0(vue@3.5.26(typescript@5.9.3))
@@ -2051,8 +2051,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vandervennet/gesso@https://codeload.github.com/artvandervennet/gesso/tar.gz/483e48ccdfbd43ba33d9bbd1d0586c2d1112657f':
-    resolution: {gitHosted: true, integrity: sha512-mY33Cnyc+w84oWZiYVmNc0wbTUfWVTJwX4AUWVAdk2i6TR0JuI5yRyi0HvhuJurvwDomRc8lxDWf7+w+9eYKfA==, tarball: https://codeload.github.com/artvandervennet/gesso/tar.gz/483e48ccdfbd43ba33d9bbd1d0586c2d1112657f}
+  '@vandervennet/gesso@https://codeload.github.com/artvandervennet/gesso/tar.gz/ea467f0688e86bfb3d2dae8d63817d276982da37':
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/artvandervennet/gesso/tar.gz/ea467f0688e86bfb3d2dae8d63817d276982da37}
     version: 1.10.4
     engines: {node: '>=18'}
     hasBin: true
@@ -7558,7 +7558,7 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.11.1':
     optional: true
 
-  '@vandervennet/gesso@https://codeload.github.com/artvandervennet/gesso/tar.gz/483e48ccdfbd43ba33d9bbd1d0586c2d1112657f': {}
+  '@vandervennet/gesso@https://codeload.github.com/artvandervennet/gesso/tar.gz/ea467f0688e86bfb3d2dae8d63817d276982da37': {}
 
   '@vercel/nft@0.30.4(rollup@4.54.0)':
     dependencies:

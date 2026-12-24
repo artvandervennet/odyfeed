@@ -59,16 +59,14 @@ useHead(() => ({
         <div class="inner">
           <h1>Actor Not Found</h1>
         </div>
-        <art-drip class="band-drip" pigment="--surface" seed="actor" count="9" stagger flush/>
+        <span class="drip band-drip" data-pigment="surface"/>
       </div>
       <div class="band" data-paint="1">
         <div class="inner narrow">
           <div class="card empty">
-            <art-splatter size="6rem" seed="actor"/>
+            <span class="splatter" style="--splatter-size: 6rem"/>
             <p>The profile you're looking for doesn't exist or has been removed.</p>
-            <art-button>
-              <NuxtLink to="/">Back to Timeline</NuxtLink>
-            </art-button>
+            <NuxtLink class="button" to="/">Back to Timeline</NuxtLink>
           </div>
         </div>
       </div>

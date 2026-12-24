@@ -58,7 +58,7 @@ onMounted(async () => {
       <div class="inner">
         <h1>Set up your Pod</h1>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="setup" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <div class="band" data-paint="1">
@@ -68,9 +68,9 @@ onMounted(async () => {
           <p v-if="validationError.includes('not supported')">
             This application requires an ActivityPods provider with ActivityStreams support. Generic Solid Pods are not supported.
           </p>
-          <art-button variant="secondary">
-            <button type="button" @click="validationError = null; showLoginModal = true">Try Again</button>
-          </art-button>
+          <artui-button>
+            <button data-variant="secondary" type="button" @click="validationError = null; showLoginModal = true">Try Again</button>
+          </artui-button>
         </div>
 
         <!-- Loading state -->
@@ -84,12 +84,10 @@ onMounted(async () => {
           <h2>Login Required</h2>
           <p>You need to be logged in to continue.</p>
           <div class="actions">
-            <art-button variant="quiet">
-              <NuxtLink to="/">Go Back</NuxtLink>
-            </art-button>
-            <art-button>
+            <NuxtLink class="button" data-variant="quiet" to="/">Go Back</NuxtLink>
+            <artui-button>
               <button type="button" @click="showLoginModal = true">Log in with Solid Pod</button>
-            </art-button>
+            </artui-button>
           </div>
         </div>
 
@@ -115,9 +113,7 @@ onMounted(async () => {
               <span>Outbox configured</span>
             </li>
           </ul>
-          <art-button>
-            <NuxtLink to="/">Go to Timeline</NuxtLink>
-          </art-button>
+          <NuxtLink class="button" to="/">Go to Timeline</NuxtLink>
         </div>
       </div>
     </div>

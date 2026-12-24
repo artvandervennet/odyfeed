@@ -32,12 +32,12 @@ onMounted(() => field.value?.focus())
       />
     </div>
     <div class="actions">
-      <art-button variant="quiet" size="s">
-        <button type="button" @click="emit('cancel')">Cancel</button>
-      </art-button>
-      <art-button size="s">
-        <button type="submit" :disabled="!replyContent.trim() || disabled">Reply</button>
-      </art-button>
+      <artui-button>
+        <button data-variant="quiet" data-size="s" type="button" @click="emit('cancel')">Cancel</button>
+      </artui-button>
+      <artui-button>
+        <button data-size="s" type="submit" :disabled="!replyContent.trim() || disabled">Reply</button>
+      </artui-button>
     </div>
   </form>
 </template>
