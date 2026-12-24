@@ -3,7 +3,7 @@ import {useAuth} from '~/composables/useAuth'
 import {useAuthProviders} from '~/composables/useAuthProviders'
 import {useFormValidation} from '~/composables/useFormValidation'
 
-// two root nodes (the button and the teleported dialog): attributes such as slot="actions" go on the button
+// two root nodes (the button and the teleported dialog): attributes such as a class go on the button
 defineOptions({inheritAttrs: false})
 
 withDefaults(defineProps<{
@@ -59,12 +59,12 @@ const handleLogin = async function () {
 </script>
 
 <template>
-  <art-button v-if="trigger" variant="quiet" size="s" v-bind="$attrs">
-    <button type="button" @click="open = true">
+  <artui-button v-if="trigger" v-bind="$attrs">
+    <button data-variant="quiet" data-size="s" type="button" @click="open = true">
       <Icon name="i-heroicons-arrow-right-on-rectangle" aria-hidden="true"/>
       Log in
     </button>
-  </art-button>
+  </artui-button>
 
   <!-- on <body>, so it takes the page's colours and not the header's paint -->
   <Teleport to="body">
@@ -97,11 +97,11 @@ const handleLogin = async function () {
           >
         </div>
 
-        <art-button variant="quiet" size="s">
-          <button type="button" @click="useCustom = !useCustom">
+        <artui-button>
+          <button data-variant="quiet" data-size="s" type="button" @click="useCustom = !useCustom">
             {{ useCustom ? 'Back to providers' : 'Use custom provider' }}
           </button>
-        </art-button>
+        </artui-button>
 
         <p v-if="errorMessage" class="form-message" role="alert">{{ errorMessage }}</p>
 
@@ -111,14 +111,14 @@ const handleLogin = async function () {
         </p>
 
         <div class="actions">
-          <art-button variant="quiet">
-            <button type="button" @click="open = false">Cancel</button>
-          </art-button>
-          <art-button>
+          <artui-button>
+            <button data-variant="quiet" type="button" @click="open = false">Cancel</button>
+          </artui-button>
+          <artui-button>
             <button type="submit" :disabled="isLoggingIn || (useCustom && !customIssuer)">
               {{ isLoggingIn ? 'Logging in…' : 'Continue' }}
             </button>
-          </art-button>
+          </artui-button>
         </div>
       </form>
     </dialog>

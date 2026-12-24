@@ -31,14 +31,14 @@ const baseUrl = computed(() => typeof window !== 'undefined' ? window.location.o
 
     <div id="top" class="band hero h-card" data-paint="deep">
       <div class="inner">
-        <!-- The site's name, and the wordmark: <art-header> flies it up into its place as you scroll. -->
+        <!-- The site's name, and the wordmark: paintHeader() flies it up into its place as you scroll. -->
         <h1 class="p-name" data-wordmark>
-          <art-stroke pigment="stroke" seed="odyssey" animate>OdyFeed</art-stroke>
+          <span class="stroke" data-pigment="stroke" data-animate>OdyFeed</span>
         </h1>
         <p class="lead p-note">The story of the Odyssey, told through the eyes of its actors.</p>
         <a :href="baseUrl" class="u-url" rel="me" hidden>OdyFeed</a>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="odyssey" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <div v-if="isLoading && !timeline" class="band" data-paint="1">

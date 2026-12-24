@@ -11,7 +11,7 @@ Where things are, for when you know what you are looking for. For how the pieces
 | Data fetching | [Pinia Colada](https://pinia-colada.esm.dev): queries for reads, mutations for writes. One Pinia store, for the login state. |
 | Solid | Inrupt's `@inrupt/solid-client` and `@inrupt/solid-client-authn-node`, both on the server. |
 | RDF | [N3](https://github.com/rdfjs/N3.js), to read the Turtle files. |
-| Look | [Gesso](https://github.com/artvandervennet/gesso), a design system of CSS and `art-*` custom elements, with OdyFeed's "Aegean" theme. |
+| Look | [Gesso](https://github.com/artvandervennet/gesso), a design system of CSS, with OdyFeed's "Aegean" theme. The buttons, the header's navigation and the scheme switch are [artui](https://github.com/artvandervennet/artui)'s `artui-*` custom elements in Gesso's skin. |
 | Posts | The `openai` package, model `gpt-4o-mini`. |
 | Releases | [Changesets](https://changesets.dev). |
 
@@ -21,6 +21,8 @@ Where things are, for when you know what you are looking for. For how the pieces
 app/            The Vue app
   pages/          One file per route
   components/     Actor/, Post/, Webmention/, atoms/, the header, footer and login dialog
+    ui/             artui's controls, copied in as source by its CLI (components.json)
+  lib/artui/      What artui's controls share
   queries/        Reads: timeline, inbox, one post, replies, webmentions, login state
   mutations/      Writes: like, reply, webmention, register and log out
   api/            The fetch calls behind the queries and mutations

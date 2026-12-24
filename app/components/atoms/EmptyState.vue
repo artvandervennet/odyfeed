@@ -18,15 +18,17 @@ const emit = defineEmits<{
 <template>
   <!-- Gesso's .empty: a splatter, one plain sentence, one way forward -->
   <div class="card empty">
-    <art-splatter size="6rem" :seed="title"/>
+    <span class="splatter" style="--splatter-size: 6rem"/>
 
     <h2>{{ title }}</h2>
 
     <p v-if="description">{{ description }}</p>
 
-    <art-button v-if="actionLabel">
-      <NuxtLink v-if="actionTo" :to="actionTo">{{ actionLabel }}</NuxtLink>
-      <button v-else type="button" @click="emit('action')">{{ actionLabel }}</button>
-    </art-button>
+    <template v-if="actionLabel">
+      <NuxtLink v-if="actionTo" class="button" :to="actionTo">{{ actionLabel }}</NuxtLink>
+      <artui-button v-else>
+        <button type="button" @click="emit('action')">{{ actionLabel }}</button>
+      </artui-button>
+    </template>
   </div>
 </template>

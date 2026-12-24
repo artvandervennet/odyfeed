@@ -69,7 +69,7 @@ const handleRegister = async function () {
         <h1>Complete Your Profile</h1>
         <p class="lead">Create a username to start using OdyFeed</p>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="register" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <div class="band" data-paint="1">
@@ -131,14 +131,14 @@ const handleRegister = async function () {
           <p v-if="errorMessage" class="form-message" role="alert">{{ errorMessage }}</p>
 
           <div class="actions">
-            <art-button variant="quiet">
-              <button type="button" :disabled="isRegistering" @click="navigateTo('/')">Back to Home</button>
-            </art-button>
-            <art-button>
+            <artui-button>
+              <button data-variant="quiet" type="button" :disabled="isRegistering" @click="navigateTo('/')">Back to Home</button>
+            </artui-button>
+            <artui-button>
               <button type="submit" :disabled="!username || !isValidUsername || isRegistering">
                 {{ isRegistering ? 'Creating profile…' : 'Create Profile' }}
               </button>
-            </art-button>
+            </artui-button>
           </div>
         </form>
       </div>

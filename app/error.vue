@@ -22,12 +22,12 @@ const handleError = function () {
   <NuxtLayout>
     <div class="band error-page" data-paint="deep">
       <div class="inner">
-        <art-splatter size="9rem" seed="error"/>
+        <span class="splatter" style="--splatter-size: 9rem"/>
         <h1>{{ errorCode }}</h1>
         <p class="lead">{{ errorMessage }}</p>
-        <art-button size="l">
-          <button type="button" @click="handleError">Go Home</button>
-        </art-button>
+        <artui-button>
+          <button data-size="l" type="button" @click="handleError">Go Home</button>
+        </artui-button>
       </div>
     </div>
   </NuxtLayout>

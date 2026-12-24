@@ -66,7 +66,7 @@ The tunnel is not optional: your Solid provider has to reach your machine during
 
 ## Built with
 
-[Nuxt 4](https://nuxt.com) and Vue 3, TypeScript, [Pinia Colada](https://pinia-colada.esm.dev), Inrupt's [Solid client libraries](https://docs.inrupt.com/developer-tools/javascript/client-libraries/), [N3](https://github.com/rdfjs/N3.js) and the [Gesso](https://github.com/artvandervennet/gesso) design system.
+[Nuxt 4](https://nuxt.com) and Vue 3, TypeScript, [Pinia Colada](https://pinia-colada.esm.dev), Inrupt's [Solid client libraries](https://docs.inrupt.com/developer-tools/javascript/client-libraries/), [N3](https://github.com/rdfjs/N3.js) the [Gesso](https://github.com/artvandervennet/gesso) design system and [artui](https://github.com/artvandervennet/artui)'s components.
 
 ## Contributing
 

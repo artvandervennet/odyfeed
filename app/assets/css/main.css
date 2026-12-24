@@ -25,24 +25,24 @@
 }
 
 /* what sits in the header's actions stays on one line */
-art-header > [slot="actions"] :is(a, button) {
+.header > .actions :is(a, button) {
   white-space: nowrap;
 }
 
 /* A narrow header keeps the dab of the colour-scheme switch and drops its word (the button's
    accessible name still says it), and moves what doesn't fit into the menu. */
 @media (width < 48rem) {
-  art-header > art-scheme::part(name) {
+  .header .artui-scheme-name {
     display: none;
   }
 
-  art-header > .wide-only {
+  .header .wide-only {
     display: none;
   }
 }
 
 @media (width >= 48rem) {
-  art-header > .narrow-only {
+  .narrow-only {
     display: none;
   }
 }
@@ -488,7 +488,7 @@ art-header > [slot="actions"] :is(a, button) {
     box-shadow: 0 0 0 3px var(--ink);
   }
 
-  & art-tape {
+  & .tape {
     margin-block-start: var(--space-2);
   }
 }
@@ -762,7 +762,7 @@ art-header > [slot="actions"] :is(a, button) {
   max-inline-size: var(--measure);
 }
 
-.site-footer art-signature {
+.site-footer .signature {
   align-self: flex-end;
 }
 

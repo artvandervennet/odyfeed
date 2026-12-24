@@ -21,10 +21,10 @@ onBeforeUnmount(() => stopPainting?.())
   <div>
     <div id="top" class="band hero" data-paint="deep">
       <div class="inner">
-        <h1>About <art-stroke pigment="stroke" seed="about" animate>OdyFeed</art-stroke></h1>
+        <h1>About <span class="stroke" data-pigment="stroke" data-animate>OdyFeed</span></h1>
         <p class="lead">Where Greek mythology meets the decentralized web</p>
       </div>
-      <art-drip class="band-drip" pigment="--surface" seed="about" count="9" stagger flush/>
+      <span class="drip band-drip" data-pigment="surface"/>
     </div>
 
     <section class="band section" data-paint="1" aria-labelledby="what-h">
@@ -96,14 +96,14 @@ onBeforeUnmount(() => stopPainting?.())
         </div>
         <div class="section-body">
           <ul class="tapes">
-            <li><art-tape seed="nuxt">Nuxt 4.2</art-tape></li>
-            <li><art-tape seed="vue">Vue 3.5</art-tape></li>
-            <li><art-tape seed="ts">TypeScript</art-tape></li>
-            <li><art-tape seed="ap">ActivityPub</art-tape></li>
-            <li><art-tape seed="solid">Solid Protocol</art-tape></li>
-            <li><art-tape seed="colada">Pinia Colada</art-tape></li>
-            <li><art-tape seed="wm">Webmentions</art-tape></li>
-            <li><art-tape seed="gesso">Gesso</art-tape></li>
+            <li class="tape">Nuxt 4.2</li>
+            <li class="tape">Vue 3.5</li>
+            <li class="tape">TypeScript</li>
+            <li class="tape">ActivityPub</li>
+            <li class="tape">Solid Protocol</li>
+            <li class="tape">Pinia Colada</li>
+            <li class="tape">Webmentions</li>
+            <li class="tape">Gesso</li>
           </ul>
         </div>
       </div>
@@ -167,9 +167,7 @@ onBeforeUnmount(() => stopPainting?.())
               <data class="p-note" value="OdyFeed - A decentralized social network exploring Greek mythology through ActivityPub, Solid, and Webmentions" />
             </div>
 
-            <art-button variant="secondary">
-              <a href="https://stargazer.kilianleroy.ikdoeict.be/" target="_blank" rel="noopener">Visit Stargazer</a>
-            </art-button>
+            <a class="button" data-variant="secondary" href="https://stargazer.kilianleroy.ikdoeict.be/" target="_blank" rel="noopener">Visit Stargazer</a>
 
             <a :href="`${baseUrl}/about`" class="u-url" hidden>Permalink</a>
             <time class="dt-published" :datetime="new Date('2026-01-20').toISOString()" hidden>2026-01-20</time>

@@ -72,11 +72,11 @@ const isValidUrl = function (url: string): boolean {
           :disabled="webmentionMutation.isLoading.value"
           required
         >
-        <art-button>
+        <artui-button>
           <button type="submit" :disabled="!sourceUrl || webmentionMutation.isLoading.value">
             {{ webmentionMutation.isLoading.value ? 'Sending…' : 'Send' }}
           </button>
-        </art-button>
+        </artui-button>
       </div>
     </div>
 

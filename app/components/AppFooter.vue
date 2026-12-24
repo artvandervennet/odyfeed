@@ -78,6 +78,6 @@ const repo = 'https://github.com/artvandervennet/odyfeed'
       </p>
       <p>© {{ year }} OdyFeed. All rights reserved.</p>
     </div>
-    <art-signature :year="year">Art Van der Vennet</art-signature>
+    <p class="signature" :data-year="String(year).slice(-2)"><span>Signed: Art Van der Vennet, {{ year }}</span></p>
   </div>
 </template>

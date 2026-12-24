@@ -29,13 +29,11 @@ const avatarUrl = computed(() => getAvatarUrl(props.actor))
         <div>
           <h1>{{ actor.name }}</h1>
           <p class="profile-handle">@{{ actor.preferredUsername }}</p>
-          <art-tape v-if="isOwnProfile">Your profile</art-tape>
-          <art-tape v-else-if="actor.tone" :seed="actor.preferredUsername">{{ actor.tone }}</art-tape>
+          <span v-if="isOwnProfile" class="tape">Your profile</span>
+          <span v-else-if="actor.tone" class="tape">{{ actor.tone }}</span>
         </div>
 
-        <art-button v-if="isOwnProfile" variant="secondary" class="profile-edit">
-          <NuxtLink to="/profile">Edit profile</NuxtLink>
-        </art-button>
+        <NuxtLink v-if="isOwnProfile" class="button profile-edit" data-variant="secondary" to="/profile">Edit profile</NuxtLink>
       </div>
 
       <p v-if="actor.summary" class="lead">{{ actor.summary }}</p>
