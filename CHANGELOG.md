@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+### Minor Changes
+
+- f2a9645: OdyFeed's header menu, buttons and scheme switch are now [artui](https://github.com/artvandervennet/artui) components painted by Gesso 2, which no longer has elements of its own. The pages look and work as before; the drips, tape and brushstrokes are new drawings.
+
+### Patch Changes
+
+- a740059: Use Gesso 2.0.0. What changed: https://github.com/artvandervennet/gesso/blob/v2.0.0/CHANGELOG.md
+
 ## 1.2.3
 
 ### Patch Changes
